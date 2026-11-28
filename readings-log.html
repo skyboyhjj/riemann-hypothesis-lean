@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>读解日志 · RH / VERIFY</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .log-legend { font-size: 14px; color: var(--ink-soft); margin: 10px 0 22px; }
+    .log-legend b { font-weight: 700; }
+    .lv-star { color: #1a7f37; } .lv-half { color: #9a6700; } .lv-mid { color: #b35900; } .lv-inf { color: #6a737d; }
+    .log-group { margin-bottom: 30px; }
+    .log-group h3 { font-size: 16px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line, #e5e7eb); color: var(--ink); }
+    .log-entry { display: flex; gap: 14px; padding: 11px 14px; margin: 8px 0; border-left: 3px solid var(--accent); background: var(--bg-soft, #f8f9fb); border-radius: 0 6px 6px 0; }
+    .log-entry .lv { flex: 0 0 auto; font-weight: 800; font-size: 15px; width: 34px; text-align: center; }
+    .log-entry .bd { flex: 1; min-width: 0; }
+    .log-entry .tt { font-weight: 700; }
+    .log-entry .tt a { color: var(--ink); border-bottom: 1px dotted var(--ink-soft); }
+    .log-entry .tt a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    .log-entry .cc { font-size: 14px; color: var(--ink-soft); margin-top: 3px; }
+    @media (max-width: 600px) {
+      .log-entry { flex-direction: column; gap: 4px; }
+      .log-entry .lv { width: auto; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand"><a href="index.html">RH <span class="sep">/</span> VERIFY<span class="en">黎曼猜想 · Lean 形式化独立复现</span></a></div>
+      <nav class="site-nav">
+        <a href="index.html">首页</a>
+        <a href="news.html">最新动态</a>
+        <a href="readings.html">我的读解</a>
+        <a href="readings-log.html" class="active">读解日志</a>
+        <a href="reproduction.html">独立复现</a>
+        <a href="structure.html">结构消化</a>
+        <a href="machine.html">机器遥测</a>
+        <a href="results.html">结论</a>
+        <a href="crosscheck.html">双机交叉</a>
+        <a href="log.html">验证日志</a>
+        <a href="downloads.html">下载</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="badge-row"><span class="badge accent">读解台账</span><span class="badge ok">11 篇</span></div>
+      <h1>读解日志</h1>
+      <p class="sub">每一次读解的时间、对象、结论与分级，倒序可查。与「我的读解」互补——那页是综合，这页是逐条溯源。</p>
+    </section>
+
+    <section>
+      <h2>分级说明</h2>
+      <p class="log-legend">
+        <b class="lv-star">★ 严格</b>（实测 / 字面可查） ·
+        <b class="lv-half">★半 半严格</b>（有据，未逐行验证） ·
+        <b class="lv-mid">◐ 中</b>（有依据倾向） ·
+        <b class="lv-inf">△ 推断</b>（推测）
+      </p>
+    </section>
+
+    <section>
+      <h2>读解时间线（倒序）</h2>
+      <div class="log-timeline">
+
+        <div class="log-group">
+          <h3>2026-11-28 · 机制篇</h3>
+          <div class="log-entry" style="border-color:#6a737d">
+            <div class="lv lv-inf">△</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_方向A_上界链与PaleyWiener墙.md" target="_blank">读解_方向A_上界链与PaleyWiener墙</a></div>
+              <div class="cc">上界链 ≠ Paley–Wiener 墙——是同一临界线 c=1/2 的两条路，证明用代数上界绕开解析墙</div>
+            </div>
+          </div>
+          <div class="log-entry" style="border-color:#9a6700">
+            <div class="lv lv-half">★半</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_新路为何不需正性_行列式方法替代机制.md" target="_blank">读解_新路为何不需正性_行列式方法替代机制</a></div>
+              <div class="cc">行列式方法（协体积双侧夹逼）替代正性，只靠两种平凡非负，绕开「非负性不被无穷加法保持」</div>
+            </div>
+          </div>
+          <div class="log-entry" style="border-color:#9a6700">
+            <div class="lv lv-half">★半</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_综述_探索全记录_四线并流.md" target="_blank">读解_综述_探索全记录_四线并流</a></div>
+              <div class="cc">四线并流（缺口定位 / 正性地形 / 外部证明 / 源码调查），落点是「能验 vs 能懂」的二分</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-group">
+          <h3>2026-11-27 · 验证篇</h3>
+          <div class="log-entry" style="border-color:#1a7f37">
+            <div class="lv lv-star">★</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_站点审计闭环与₂盲区反转.md" target="_blank">读解_站点审计闭环与₂盲区反转</a></div>
+              <div class="cc">站点数字自始正确，错的是产物（漏 Unicode ₂），双向审计终局收敛到唯一正确值</div>
+            </div>
+          </div>
+          <div class="log-entry" style="border-color:#1a7f37">
+            <div class="lv lv-star">★</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_P0_Sernau精简版编译与公理审计.md" target="_blank">读解_P0_Sernau精简版编译与公理审计</a></div>
+              <div class="cc">Sernau 精简版（grh-compact）「可编译 + 仅 3 公理」从 README 自述升级为独立编译坐实</div>
+            </div>
+          </div>
+          <div class="log-entry" style="border-color:#b35900">
+            <div class="lv lv-mid">◐</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_Sernau精简版_anyGeometry去留与AB定论.md" target="_blank">读解_Sernau精简版_anyGeometry去留与AB定论</a></div>
+              <div class="cc">anyGeometry 在精简版中的去留 + (A) 正确抽象 vs (B) 实质缺口的定论</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-group">
+          <h3>2026-11-26 · 定义篇</h3>
+          <div class="log-entry" style="border-color:#6a737d">
+            <div class="lv lv-inf">△</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_定义层_anyGeometry数学语义与(A)(B)判断.md" target="_blank">读解_定义层_anyGeometry数学语义与(A)(B)判断</a></div>
+              <div class="cc">精读 anyGeometry 定义展开，给出 (A)/(B) 的有依据倾向结论（定义层）</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-group">
+          <h3>2026-11-25 · 审计篇</h3>
+          <div class="log-entry" style="border-color:#9a6700">
+            <div class="lv lv-half">★半</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_外部佐证_Nielsen消融实验与无效性论证.md" target="_blank">读解_外部佐证_Nielsen消融实验与无效性论证</a></div>
+              <div class="cc">Nielsen 消融实验 + 无效性论证（外部佐证，来自独立仓库）</div>
+            </div>
+          </div>
+          <div class="log-entry" style="border-color:#1a7f37">
+            <div class="lv lv-star">★</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_语句审计_所证即RH.md" target="_blank">读解_语句审计_所证即RH</a></div>
+              <div class="cc">五命题定义展开，坐实「所证即 RH」（不含无关强结论）</div>
+            </div>
+          </div>
+          <div class="log-entry" style="border-color:#1a7f37">
+            <div class="lv lv-star">★</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_公理审计_五定理_print-axioms.md" target="_blank">读解_公理审计_五定理_print-axioms</a></div>
+              <div class="cc">五条主定理 #print axioms 实测，仅依赖 propext / Classical.choice / Quot.sound</div>
+            </div>
+          </div>
+          <div class="log-entry" style="border-color:#9a6700">
+            <div class="lv lv-half">★半</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_anyGeometry依赖路径与信任链条.md" target="_blank">读解_anyGeometry依赖路径与信任链条</a></div>
+              <div class="cc">source-scan 全 0 命中 + anyGeometry 依赖路径与信任链条梳理</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
+    <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
+    <p style="margin-top:8px">RH / VERIFY · 读解日志</p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 <a href="changelog.html">v5</a> · 2026-11-28</p>
+  </footer>
+</body>
+</html>
