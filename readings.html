@@ -117,11 +117,11 @@
       <h3>三条读解方向</h3>
       <ul>
         <li><strong>方向 A</strong> ✅ 已读：<code>UpperBound</code> 上界链（55 文件 / 35,318 行）≠ Paley–Wiener 墙——是同一临界线 c=1/2 的两条路，证明用代数上界绕开解析墙（<a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_方向A_上界链与PaleyWiener墙.md" target="_blank">读解文档</a>）。</li>
-        <li><strong>方向 B</strong> ◐ 字面层已核 / 语义层未做：<code>New/</code> 219 模块 0 占位（<code>sorry</code>/<code>admit</code>/<code>axiom</code>/<code>unsafe</code>/<code>native_decide</code> 全 0）→ ○ 升 ◐；「<code>New/</code> 里是否存在 <code>anyGeometry</code> 的替代物」仍未深查语义层。</li>
+        <li><strong>方向 B</strong> ✅ 语义层已核（2026-11-29）：<code>New/</code> 无 <code>anyGeometry</code> 的替代物——重构掉了几何谓词抽象层，真实几何论证（Shimura / étale 上同调 / Galois 表示 / Kisin 模）直接进链并被实质调用（<a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_方向B_anyGeometry替代物语义层.md" target="_blank">读解文档</a>）。</li>
         <li><strong>方向 C</strong> △ 未做：正性替代机制（行列式方法双侧夹逼替代正性）的严格化——当前仅 △ 推断，数学攻坚最重。</li>
       </ul>
 
-      <h3>文献表 §6 待核缺口（7 项）</h3>
+      <h3>文献表 §6 待核缺口（6 项待核 · 1 项已核）</h3>
       <table>
         <tr><th>项</th><th>状态</th></tr>
         <tr><td>Stepanov 1969 准确卷页</td><td>未逐一核</td></tr>
@@ -130,7 +130,7 @@
         <tr><td>Hexagon <code>2611.00789</code> 全文</td><td>只核摘要</td></tr>
         <tr><td>Nielsen 全文</td><td>只核三条主张</td></tr>
         <tr><td>Maynard 访谈英文原声</td><td>未取得</td></tr>
-        <tr><td><code>New/</code> 里 <code>anyGeometry</code> 的替代物</td><td>字面 0 次，未深查语义层</td></tr>
+        <tr><td><code>New/</code> 里 <code>anyGeometry</code> 的替代物</td><td>✅ 已核：无替代物，真几何进链</td></tr>
       </table>
       <p style="font-size:14px;color:var(--ink-soft)">完整跟踪表见 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/文献_RH证明内容与Paper跟踪表.md" target="_blank"><code>verification/01-readings/文献_RH证明内容与Paper跟踪表.md</code></a> §6。</p>
     </section>
@@ -152,7 +152,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 我的读解</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v6 · 2026-11-29 · <a href="changelog.html">修订记录 →</a></p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v7 · 2026-11-29 · <a href="changelog.html">修订记录 →</a></p>
   </footer>
 </body>
 </html>
