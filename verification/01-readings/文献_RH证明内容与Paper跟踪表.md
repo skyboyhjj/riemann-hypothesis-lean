@@ -198,7 +198,7 @@ Zhang 的 5 页论文把这个展开成正式证明，主定理是 A¹ 情形：
 - **读解**：本次全篇的方法祖先。`grh-lean` 的 `New.stepanov_count` 就是它的形式化（`E * q ≤ deg Φ`）。
 - **注意**：卷页号需按原文核对，本条页码未逐一核。
 
-**[11] Schoenfeld, L.** «Sharper bounds for the Chebyshev functions θ(x) and ψ(x). II». *Math. Comp.* **30** (1976), 337–360, Theorem 10.
+**[11] Schoenfeld, L.** «Sharper bounds for the Chebyshev functions θ(x) and ψ(x). II». *Math. Comp.* **30** (1976), 337–360, Theorem 10. DOI: 10.1090/S0025-5718-1976-0457374-X
 - **内容**：|ψ(x) − x| < √x·log²x/(8π)（x ≥ 73.2）与 RH 等价。
 - **读解**：这是把「抽象命题」锚到「一条能在旧论文里逐字查到的显式不等式」的抓手；也是把 RH 变成「可援引」的东西。
 
@@ -306,6 +306,7 @@ Zhang 的 5 页论文把这个展开成正式证明，主定理是 A¹ 情形：
 
 [11] L. Schoenfeld, Sharper bounds for the Chebyshev functions θ(x) and ψ(x). II,
     Math. Comp. 30 (1976), 337-360, Theorem 10.
+    https://doi.org/10.1090/S0025-5718-1976-0457374-X
 
 [12] A. M. Masullo, The Music of the Primes (manuscript, 940 pp.), 2026.
     https://sites.google.com/view/tmotp/statements
