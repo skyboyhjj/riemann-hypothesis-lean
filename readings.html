@@ -15,12 +15,7 @@
         <a href="news.html">最新动态</a>
         <a href="readings.html" class="active">我的读解</a>
         <a href="readings-log.html">读解日志</a>
-        <a href="reproduction.html">独立复现</a>
-        <a href="structure.html">结构消化</a>
-        <a href="machine.html">机器遥测</a>
-        <a href="results.html">结论</a>
-        <a href="crosscheck.html">双机交叉</a>
-        <a href="log.html">验证日志</a>
+        <a href="archive.html">验证档案</a>
         <a href="downloads.html">下载</a>
         <a href="changelog.html">修订记录</a>
       </nav>
@@ -116,6 +111,31 @@
     </section>
 
     <section>
+      <h2>开放问题（独立清单）</h2>
+      <p>三条读解方向 + 文献表 §6 的七个待核缺口，集中列于此，作为后续攻坚清单。</p>
+
+      <h3>三条读解方向</h3>
+      <ul>
+        <li><strong>方向 A</strong> ✅ 已读：<code>UpperBound</code> 上界链（55 文件 / 35,318 行）≠ Paley–Wiener 墙——是同一临界线 c=1/2 的两条路，证明用代数上界绕开解析墙（<a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_方向A_上界链与PaleyWiener墙.md" target="_blank">读解文档</a>）。</li>
+        <li><strong>方向 B</strong> ◐ 字面层已核 / 语义层未做：<code>New/</code> 219 模块 0 占位（<code>sorry</code>/<code>admit</code>/<code>axiom</code>/<code>unsafe</code>/<code>native_decide</code> 全 0）→ ○ 升 ◐；「<code>New/</code> 里是否存在 <code>anyGeometry</code> 的替代物」仍未深查语义层。</li>
+        <li><strong>方向 C</strong> △ 未做：正性替代机制（行列式方法双侧夹逼替代正性）的严格化——当前仅 △ 推断，数学攻坚最重。</li>
+      </ul>
+
+      <h3>文献表 §6 待核缺口（7 项）</h3>
+      <table>
+        <tr><th>项</th><th>状态</th></tr>
+        <tr><td>Stepanov 1969 准确卷页</td><td>未逐一核</td></tr>
+        <tr><td>Deligne Weil II 准确页数</td><td>记为 137–252（115 页），未二次核</td></tr>
+        <tr><td>OpenAI quasi-RH 两篇标题与页数</td><td>只有二手转述</td></tr>
+        <tr><td>Hexagon <code>2611.00789</code> 全文</td><td>只核摘要</td></tr>
+        <tr><td>Nielsen 全文</td><td>只核三条主张</td></tr>
+        <tr><td>Maynard 访谈英文原声</td><td>未取得</td></tr>
+        <tr><td><code>New/</code> 里 <code>anyGeometry</code> 的替代物</td><td>字面 0 次，未深查语义层</td></tr>
+      </table>
+      <p style="font-size:14px;color:var(--ink-soft)">完整跟踪表见 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/文献_RH证明内容与Paper跟踪表.md" target="_blank"><code>verification/01-readings/文献_RH证明内容与Paper跟踪表.md</code></a> §6。</p>
+    </section>
+
+    <section>
       <h2>读解文档</h2>
       <table>
         <tr><th>文档</th><th>主题</th></tr>
@@ -126,21 +146,13 @@
       <p style="font-size:14px;color:var(--ink-soft)">完整文本见仓库 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/tree/custom/verification/01-readings" target="_blank"><code>verification/01-readings/</code></a>。</p>
     </section>
 
-    <section>
-      <h2>开放问题</h2>
-      <ul>
-        <li><strong>方向 A</strong> ✅ 已读：<code>UpperBound</code> 上界链（55 文件 / 35,318 行）≠ Paley–Wiener 墙——是同一临界线 c=1/2 的两条路。</li>
-        <li><strong>方向 B</strong> ✅ 字面层已核：<code>New/</code> 219 模块 0 占位（<code>sorry</code>/<code>admit</code>/<code>axiom</code> 等全 0），○ → ◐。语义抽查未做。</li>
-        <li><strong>方向 C</strong>：正性替代机制的严格化（当前为 △ 推断）。</li>
-      </ul>
-    </section>
   </main>
 
   <footer class="site-footer">
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 我的读解</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v5 · 2026-11-28 · <a href="changelog.html">修订记录 →</a></p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v6 · 2026-11-29 · <a href="changelog.html">修订记录 →</a></p>
   </footer>
 </body>
 </html>

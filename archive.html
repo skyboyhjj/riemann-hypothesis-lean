@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>验证档案 · RH / VERIFY</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand"><a href="index.html">RH <span class="sep">/</span> VERIFY<span class="en">黎曼猜想 · Lean 形式化独立复现</span></a></div>
+      <nav class="site-nav">
+        <a href="index.html">首页</a>
+        <a href="news.html">最新动态</a>
+        <a href="readings.html">我的读解</a>
+        <a href="readings-log.html">读解日志</a>
+        <a href="archive.html" class="active">验证档案</a>
+        <a href="downloads.html">下载</a>
+        <a href="changelog.html">修订记录</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="badge-row"><span class="badge accent">验证档案</span><span class="badge ok">验证已终态</span></div>
+      <h1>验证档案</h1>
+      <p class="sub">原「独立复现 / 结构消化 / 机器遥测 / 结论 / 双机交叉 / 验证日志」六页合并为一份档案。<br>验证已于 2026-11-28 进入<strong>终态</strong>，本页不再追加，作为历史记录保留；后续读解见「我的读解」与「读解日志」。</p>
+    </section>
+
+    <section>
+      <h2>分节目录</h2>
+      <ol>
+        <li><a href="#reproduction">独立复现流程</a>（六步流水线 · 双机分工 · 关键工程决策）</li>
+        <li><a href="#structure">结构消化</a>（依赖图测绘 · 闭包 · 枢纽排名）</li>
+        <li><a href="#machine">验证机器</a>（IP47 / IP121 遥测）</li>
+        <li><a href="#results">验证结论</a>（source-scan · 公理 · 语句 · 第三方复验）</li>
+        <li><a href="#crosscheck">双机交叉</a>（olean 比对 · leanchecker 重放）</li>
+        <li><a href="#log">完整验证日志</a>（全量编译 + 五终定理公理输出）</li>
+      </ol>
+    </section>
+
+    <section id="reproduction">
+      <h2>① 独立复现流程</h2>
+      <p class="sub">复现 Levent Alpöge 的 riemann-hypothesis-lean 项目编译验证，采用「受控并行 + 依赖分层」策略，规避单机内存瓶颈。</p>
+
+      <h3>六步流水线</h3>
+      <table>
+        <tr><th class="num">#</th><th>步骤</th><th>内容</th><th>状态</th></tr>
+        <tr><td class="num">1</td><td>下载源码</td><td>固定源码目标（175,187 模块），保留原始源码</td><td>✅</td></tr>
+        <tr><td class="num">2</td><td>检源</td><td>source-scan：扫描 sorry/admit/axiom/unsafe/native_decide/run_cmd</td><td>✅ 干净</td></tr>
+        <tr><td class="num">3</td><td>准备 Lean</td><td>Lean 4.33.1 + mathlib（pinned rev）</td><td>✅</td></tr>
+        <tr><td class="num">4</td><td>编译</td><td>203 层逐层编译，受控并行（jobs=8–16）</td><td>✅ 100%</td></tr>
+        <tr><td class="num">5</td><td>审计证明</td><td><code>#print axioms</code> 公理检查 + 语句审计</td><td>✅ 公理三条 · 语句一致</td></tr>
+        <tr><td class="num">6</td><td>结果</td><td>axiom 三条定论 + 双机交叉比对</td><td>✅ 双机 14/14</td></tr>
+      </table>
+
+      <h3>双机分工</h3>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-value small">IP47</div>
+          <div class="stat-label">IP47 所在区域 · 16核/128GiB</div>
+          <div class="stat-note">主编译机（203 层全量编译）</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value small">IP121</div>
+          <div class="stat-label">IP121 所在区域 · 8核/16GiB</div>
+          <div class="stat-note">交叉复核 + 结构测绘</div>
+        </div>
+      </div>
+      <h4>为什么需要两台机器</h4>
+      <ul>
+        <li><strong>隔离性</strong>：编译产物在第二台独立机器上重新生成并比对 olean 哈希，排除单机系统性偏差。</li>
+        <li><strong>分工</strong>：IP47 专注编译（重 IO/内存），IP121 并行跑依赖图分析（纯 Python，轻量），互不争抢资源。</li>
+        <li><strong>独立性</strong>：两台机器独立配置，交叉结果作为「一致性证据」。</li>
+      </ul>
+
+      <h3>关键工程决策</h3>
+      <table>
+        <tr><th>问题</th><th>结论</th></tr>
+        <tr><td>内存瓶颈</td><td>单文件峰值 ~6.5 GB，并行叠加才爆内存；128 GiB 可安全并行 12–16 路</td></tr>
+        <tr><td>并行控制</td><td>Lake 5.0 已移除 <code>-j</code>；用 <code>lake -K jobs=N</code> 控文件级并行，勿设 <code>LEAN_NUM_THREADS=1</code>（会压成串行）</td></tr>
+        <tr><td>分层策略</td><td>按 import 依赖 Kahn 拓扑分 203 层；重文件层降并行（jobs=8）防内存叠加</td></tr>
+        <tr><td>硬盘</td><td>全量 olean ~1.2 TiB，需 ≥1.5 TiB 数据盘</td></tr>
+      </table>
+    </section>
+
+    <section id="structure">
+      <h2>② 结构消化（依赖图测绘）</h2>
+      <p class="sub">验证之外，额外解析全部 175,187 个模块的 import 依赖，构建 DAG 并求 <code>Main</code> 的传递闭包，测绘论证的「骨架」与「算力」分布。</p>
+
+      <h3>核心发现：闭包 = 175,186 / 175,187</h3>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-value">175,186</div>
+          <div class="stat-label">Main 传递闭包模块数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">99.9994%</div>
+          <div class="stat-label">占项目比例</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">1</div>
+          <div class="stat-label">Main 自身（不在其传递闭包内）</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">95 / 95</div>
+          <div class="stat-label">重文件命中闭包</div>
+        </div>
+      </div>
+      <blockquote class="warn">
+        <p><strong>重要事实澄清：</strong><code>Main</code> 依赖项目的每一个模块（175,186 / 175,187，仅 <code>Main</code> 自身不在其传递闭包内），这份形式化<strong>没有冗余</strong>——不存在「砍掉大半只读核心」的捷径。消化必须靠结构测绘与骨架提取，而非范围裁剪。</p>
+      </blockquote>
+
+      <h3>依赖图拓扑</h3>
+      <table>
+        <tr><th>指标</th><th class="num">值</th></tr>
+        <tr><td>总模块数</td><td class="num">175,187</td></tr>
+        <tr><td>src 内部依赖边</td><td class="num">753,261</td></tr>
+        <tr><td>总层数（level 0–202）</td><td class="num">203</td></tr>
+        <tr><td>循环依赖</td><td class="num">0</td></tr>
+        <tr><td>Main（最终定理）</td><td class="num">level 202</td></tr>
+        <tr><td>Statements（最底层）</td><td class="num">level 0</td></tr>
+      </table>
+
+      <h3>枢纽模块排名（fan-in Top 5）</h3>
+      <table>
+        <tr><th class="num">fan-in</th><th>模块</th></tr>
+        <tr><td class="num">3088</td><td><code>Development.AbelianVarietyTheory.Definitions.Divisors.CTSmallCone</code></td></tr>
+        <tr><td class="num">2972</td><td><code>Development.AbelianVarietyTheory.Definitions.Divisors.SiegelWeilAnisotropicHermitian</code></td></tr>
+        <tr><td class="num">2518</td><td><code>Development.AbelianVarietyTheory.Definitions.Divisors.DiscreteSeriesHermitianUnique</code></td></tr>
+        <tr><td class="num">2460</td><td><code>Development.AbelianVarietyTheory.PublishedTheorems.AutomorphicForms₂.ExistsNormLeHeightPow</code></td></tr>
+        <tr><td class="num">2390</td><td><code>ReciprocityTheory.ReductiveGroups...ToroidalCompactification.UniformisationConclusion</code></td></tr>
+      </table>
+      <p style="color:var(--ink-soft);font-size:14px">枢纽集中在 <code>Development.AbelianVarietyTheory</code>（<code>Definitions.Divisors</code> 与 <code>PublishedTheorems.AutomorphicForms₂</code>）与 <code>ReciprocityTheory</code> 结构层，是理解论证骨架的入口。</p>
+
+      <h3>反直觉洞察：重文件是「计算叶子」，不是枢纽</h3>
+      <p>95 个重文件（&gt;100s）的 fan-in 都很低——最高仅 <strong>188</strong>，多数个位数。这意味着：</p>
+      <ul>
+        <li><strong>结构（枢纽）在浅层</strong>：高 fan-in 的轻量模块被大量引用，是逻辑骨架。</li>
+        <li><strong>算力（重文件）在末端</strong>：重文件做大量展开/数值估计，由少数中间模块引用后层层汇总到 Main。</li>
+        <li><strong>读法不同</strong>：骨架读枢纽（高 fan-in），算力读重文件（低 fan-in），双轨交替。</li>
+      </ul>
+    </section>
+
+    <section id="machine">
+      <h2>③ 验证机器（遥测）</h2>
+      <p class="sub">主编译机 IP47 已在验证终态后释放；保留机 IP121 现承载依赖测绘、交叉比对与 lsernau 精简版独立验证。</p>
+
+      <h3>主编译机（IP47 · 已释放）</h3>
+      <blockquote class="ok"><p>全量 175,187 模块编译（61.54h）已于 IP47 完成后，按「验证终态」结论于 2026-11-28 释放实例；关键证据已归档（脚本/日志/模块清单 + 编译日志 gzip 625MB）。</p></blockquote>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-value">16</div>
+          <div class="stat-label">vCPU · Intel Xeon Platinum</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">128 GiB</div>
+          <div class="stat-label">内存（123 GiB 可用）</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">1.5 TiB</div>
+          <div class="stat-label">数据盘（/data）</div>
+        </div>
+      </div>
+      <table>
+        <tr><th>项</th><th>值</th></tr>
+        <tr><td>实例</td><td>按量实例（规格不公开）</td></tr>
+        <tr><td>区域</td><td>IP47 所在区域</td></tr>
+        <tr><td>操作系统</td><td>Ubuntu 24.04.5 LTS</td></tr>
+        <tr><td>Lean</td><td>4.33.1（commit <code>819816b2e0a3bf405af45ae5c7af2491d8f5bee6</code>）</td></tr>
+        <tr><td>Lake</td><td>5.0.0-src+819816b</td></tr>
+        <tr><td>mathlib rev</td><td><code>0df444a360eaa60ab8c11dca51a86af692955474</code></td></tr>
+      </table>
+
+      <h3>保留机（IP121 · 唯一）</h3>
+      <table>
+        <tr><th>项</th><th>值</th></tr>
+        <tr><td>区域</td><td>IP121 所在区域</td></tr>
+        <tr><td>CPU</td><td>8 核</td></tr>
+        <tr><td>内存</td><td>14 GiB（实测 15069 MB）</td></tr>
+        <tr><td>数据盘</td><td>40G + 新增 100G 独立盘（/data/lean）</td></tr>
+        <tr><td>Lean</td><td>4.33.1（原）+ 4.35.0（elan，lsernau 用）</td></tr>
+        <tr><td>用途</td><td>依赖图测绘 + 双机交叉比对 + lsernau 精简版独立验证</td></tr>
+      </table>
+
+      <h3>内存预算依据</h3>
+      <table>
+        <tr><th>指标</th><th class="num">值</th></tr>
+        <tr><td>单文件内存峰值（重文件 elaborate）</td><td class="num">~6.5 GB</td></tr>
+        <tr><td>轻模块内存（level0 反推）</td><td class="num">~0.8 GB</td></tr>
+        <tr><td>level0 十六路并行峰值</td><td class="num">~13 GB</td></tr>
+        <tr><td>安全并行上限（128 GiB）</td><td class="num">12–16 路</td></tr>
+      </table>
+
+      <h3>编译遥测（回填）</h3>
+      <table>
+        <tr><th>指标</th><th class="num">值</th></tr>
+        <tr><td>最终完成时刻</td><td class="num">2026-11-25 03:27:08 CST</td></tr>
+        <tr><td>总耗时</td><td class="num">61.54 小时（61h 32m）</td></tr>
+        <tr><td>jobs 配置</td><td class="num">8 / 12 / 16 自适应（≥500s→8，≥100s→12，其余→16）</td></tr>
+        <tr><td>磁盘占用</td><td class="num">92%（1.3 TiB / 1.5 TiB）</td></tr>
+        <tr><td>峰值内存（单文件）</td><td class="num">~6.5 GB（GelfandPs.lean，实测 RSS 6,651,544 KB）</td></tr>
+      </table>
+
+      <h3>lsernau 精简版验证遥测（IP121 · 2026-11-28）</h3>
+      <table>
+        <tr><th>指标</th><th class="num">值</th></tr>
+        <tr><td>构建结果</td><td class="num">Build completed successfully（9843 jobs）</td></tr>
+        <tr><td>峰值内存（used）</td><td class="num">8.98 GB（8982 MB）</td></tr>
+        <tr><td>峰值单进程 RSS</td><td class="num">7.3 GB</td></tr>
+        <tr><td>Swap</td><td class="num">0</td></tr>
+        <tr><td>公理审计</td><td class="num">5/5 仅 [propext, Classical.choice, Quot.sound]</td></tr>
+      </table>
+      <p style="font-size:14px;color:var(--ink-soft)">结论：14G 内存下默认 8 并发跑通 lsernau compact（794 模块），峰值 8.98GB，无需升级内存。</p>
+    </section>
+
+    <section id="results">
+      <h2>④ 验证结论</h2>
+      <p class="sub">定论标准：<code>#print axioms riemannHypothesis</code> 显示零额外公理依赖，仅 <code>propext</code> / <code>Classical.choice</code> / <code>Quot.sound</code>。</p>
+      <blockquote class="ok">
+        <p><strong>当前状态：</strong>全量编译已完成（175,187 模块 / 203 层 / 0 错误），<code>#print axioms</code> 五定理实测通过——见下方「公理依赖定论」。</p>
+      </blockquote>
+
+      <h3>source-scan（作弊检查）</h3>
+      <blockquote class="ok">
+        <p><strong>结论：源码干净。</strong> 无任何 <code>sorry</code> / <code>admit</code> / <code>axiom</code> / <code>unsafe</code> / <code>native_decide</code>。</p>
+      </blockquote>
+      <table>
+        <tr><th>危险 token</th><th class="num">命中</th><th>判定</th></tr>
+        <tr><td><code>sorry</code></td><td class="num">0</td><td>✅ 无未完成证明</td></tr>
+        <tr><td><code>admit</code></td><td class="num">0</td><td>✅ 无未完成证明</td></tr>
+        <tr><td><code>axiom</code></td><td class="num">0</td><td>✅ src 内零新增公理</td></tr>
+        <tr><td><code>unsafe</code></td><td class="num">0</td><td>✅ 无 unsafe 代码</td></tr>
+        <tr><td><code>native_decide</code></td><td class="num">0</td><td>✅ 无信任计算</td></tr>
+        <tr><td><code>run_cmd</code></td><td class="num">5</td><td>✅ 全部良性（linter denyList）</td></tr>
+      </table>
+      <p style="color:var(--ink-soft);font-size:14px">5 处 <code>run_cmd</code> 均在 <code>BuildAid/D1–D5.lean</code>，为 <code>LibrarySuggestions.nameDenyListExt.addEntry</code> 的 linter 配置，不影响证明、不引入公理。</p>
+
+      <h3>公理依赖定论（方案 2）</h3>
+      <blockquote class="ok">
+        <p><strong>方案 2 成立。</strong> 五条主定理 <code>#print axioms</code> 实测均只依赖三条标准公理，零额外 axiom、零 sorry。</p>
+      </blockquote>
+      <table>
+        <tr><th>定理</th><th>依赖公理</th></tr>
+        <tr><td><code>riemannHypothesis</code></td><td><code>propext · Classical.choice · Quot.sound</code></td></tr>
+        <tr><td><code>riemannZeta_eq_zero_re</code></td><td><code>propext · Classical.choice · Quot.sound</code></td></tr>
+        <tr><td><code>LFunction_ne_zero_of_half_lt_re</code></td><td><code>propext · Classical.choice · Quot.sound</code></td></tr>
+        <tr><td><code>LFunction_eq_zero_re</code></td><td><code>propext · Classical.choice · Quot.sound</code></td></tr>
+        <tr><td><code>LFunction_eq_zero_re_of_isPrimitive</code></td><td><code>propext · Classical.choice · Quot.sound</code></td></tr>
+      </table>
+
+      <h3>语句审计（所证即 RH）</h3>
+      <blockquote class="ok">
+        <p><strong>所证即 RH 成立。</strong> <code>RiemannHypothesis</code>（Mathlib）与 <code>RiemannZetaZerosOnLine</code>（Statements）定义展开后同型，均展开为经典黎曼猜想。</p>
+      </blockquote>
+      <pre><code><span class="code-c">-- 展开定义（Mathlib 与 Statements 展开后同型）</span>
+def RiemannHypothesis : Prop :=
+  ∀ (s : ℂ), riemannZeta s = 0 → (¬∃ n, s = -2 * (↑n + 1)) → s ≠ 1 → s.re = 1 / 2</code></pre>
+      <table>
+        <tr><th>定理</th><th>类型</th><th>性质</th></tr>
+        <tr><td><code>riemannHypothesis</code></td><td><code>RiemannHypothesis</code>（Mathlib）</td><td>经典 RH</td></tr>
+        <tr><td><code>riemannZeta_eq_zero_re</code></td><td><code>RiemannZetaZerosOnLine</code>（Statements）</td><td>与上展开后同型</td></tr>
+        <tr><td><code>LFunction_ne_zero_of_half_lt_re</code></td><td><code>DirichletLNonvanishingRightOfHalf</code></td><td>GRH·非零侧</td></tr>
+        <tr><td><code>LFunction_eq_zero_re</code></td><td><code>DirichletLZerosOnLine</code></td><td>GRH·临界带零点</td></tr>
+        <tr><td><code>LFunction_eq_zero_re_of_isPrimitive</code></td><td><code>PrimitiveDirichletLZerosOnLine</code></td><td>GRH·本原特征</td></tr>
+      </table>
+
+      <h3>外部独立验证（引用）</h3>
+      <p>Andrew Sutherland（MIT）报告：两个独立证明检查器 <strong>nanoda</strong> 与 <strong>con-leche</strong> 接受完整导出证明；并用 con-leche 对照独立陈述检查了全部五个终定理。</p>
+      <p style="font-size:14px;color:var(--ink-soft)">详见 <a href="https://math.mit.edu/~drew/grh/">math.mit.edu/~drew/grh</a></p>
+      <p style="font-size:14px;color:var(--ink-soft)">分工：本站不重复上述内核重放与独立检查器工作，补的是依赖结构测绘与定义层两个角度。</p>
+
+      <h3>第三方精简版独立复验（lsernau/grh-lean）</h3>
+      <blockquote class="ok">
+        <p><strong>交叉印证成立。</strong> Anthropic × Claude 的精简版 <code>lsernau/grh-lean</code>（compact 版，794 模块 / 7.6 万代码行）已在保留机 IP121（14G）独立复验通过。</p>
+      </blockquote>
+      <table>
+        <tr><th>验证项</th><th>结果</th></tr>
+        <tr><td>全量构建</td><td>✅ 成功（9843 jobs，峰值内存 8.98 GB，swap 0）</td></tr>
+        <tr><td>公理审计</td><td>✅ 5/5 仅依赖 <code>propext · Classical.choice · Quot.sound</code></td></tr>
+        <tr><td>与本项目关系</td><td>独立精简版（行列式方法路线），与本站全量复现形成交叉印证，非同一代码库</td></tr>
+      </table>
+      <p style="font-size:14px;color:var(--ink-soft)">详见 <a href="readings.html">我的读解</a>
+        <a href="readings-log.html">读解日志</a> · <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/09-knowhow/报告_lsernau验证_14G内存可行性.md" target="_blank">验证报告</a></p>
+    </section>
+
+    <section id="crosscheck">
+      <h2>⑤ 双机交叉</h2>
+      <p class="sub">在 IP47 与 IP121 两台独立机器上重新生成选定模块的 olean，并比对 SHA-256，作为一致性证据。</p>
+
+      <h3>交叉结果</h3>
+      <blockquote class="ok">
+        <p><strong>结论：双机一致（14 个可比模块）。</strong> IP121 独立编译 3,792 个依赖模块，0 错误；20 个候选代表模块中，14 个可逐字节比对，其在 IP47 与 IP121 两机生成的 olean <strong>14/14 逐字节一致</strong>（SHA-256 全等）；另 6 个因 olean 嵌入绝对路径不可比（见下口径）。</p>
+      </blockquote>
+      <table>
+        <tr><th>指标</th><th class="num">值</th></tr>
+        <tr><td>独立编译模块（含依赖闭包）</td><td class="num">3,792</td></tr>
+        <tr><td>编译错误</td><td class="num">0</td></tr>
+        <tr><td>候选代表模块</td><td class="num">20</td></tr>
+        <tr><td>可逐字节比对</td><td class="num">14</td></tr>
+        <tr><td>可比模块比对结果</td><td class="num">14 / 14 一致</td></tr>
+        <tr><td>不可比（路径嵌入）</td><td class="num">6</td></tr>
+        <tr><td>比对方式</td><td>olean SHA-256 逐字节</td></tr>
+      </table>
+      <p style="font-size:14px;color:var(--ink-soft)">口径说明：Lean v4.33.1 的 olean 会随 linter 告警嵌入源文件绝对路径；本次两机构建目录不同（IP47 <code>/data/…</code> vs IP121 <code>/root/…</code>），故逐字节一致成立的前提是所选模块的 olean 均不含绝对路径（无 linter 告警）。20 个候选中有 6 个模块的 olean 含路径，故不可比——它们<strong>不是</strong>编译失败、也不是证明不一致，只是路径差异使 sha256 不可直接比对。实测 <code>Main.olean</code> 路径嵌入为 0，与 Sutherland「175,187 个编译文件中 76,968 个不含路径」的观察一致。</p>
+      <p style="font-size:14px;color:var(--ink-soft)">6 个不可比模块（olean 嵌入绝对路径）：</p>
+      <ul style="font-size:13px;color:var(--ink-soft);font-family:monospace">
+        <li>Development.AutomorphicArithmetic.ThetaCorrespondence.ThetaPairLifts.ThirdPlaceSeries.CohomologicalCsdTempered</li>
+        <li>Development.AbelianVarietyTheory.Definitions.Divisors.ToKnownTheoremsOf</li>
+        <li>Formalism.SharpRestriction.Divisibility.GeneratorPowers.ThExprUniqOfChartIndep2</li>
+        <li>Development.AbelianVarietyTheory.Definitions.Divisors.DivisorSupportCondition</li>
+        <li>GroundTheory.HeightsAndTheta.Heights.Intersections.ArithVarZero</li>
+        <li>Formalism.SharpRestriction.CuspSpanNormBounds.LatticeGluingRadicals</li>
+      </ul>
+      <p style="font-size:14px;color:var(--ink-soft)">完整比对落盘产物：<code>crosscheck_result.json</code>（20 候选 = 14 可比 sha256 + 6 不可比清单，文件 sha256 <code>f74d2b8b…aeb457</code>），见「下载」页。</p>
+
+      <h3>leanchecker 内核重放</h3>
+      <blockquote class="ok">
+        <p><strong>结论：30/30 通过。</strong> 对唯一 <code>addDecl</code> 模块 <code>CutCptCopy</code> + 含自定义宏定义文件中的 30 个（实测宏定义文件共 67 个），用 Lean 4 内置 leanchecker 逐一重放 olean，未发现 metaprogram 构造不一致 Environment（environment hacking）的痕迹。</p>
+      </blockquote>
+      <table>
+        <tr><th>指标</th><th class="num">值</th></tr>
+        <tr><td>定向重放模块数</td><td class="num">30</td></tr>
+        <tr><td>通过（内核成功重放）</td><td class="num">30 / 30</td></tr>
+        <tr><td>失败 / 缺 olean</td><td class="num">0 / 0</td></tr>
+        <tr><td>工具</td><td>leanchecker（Lean 4.33.1 内置）</td></tr>
+      </table>
+      <p style="font-size:14px;color:var(--ink-soft)">口径说明：leanchecker 是<strong>同内核</strong>重放（重放单模块自身声明、trust 导入），检测 metaprogram 绕过内核构造非法 Environment；它<strong>不</strong>验证内核本身正确（TCB 层，属 Sutherland nanoda / con-leche 分工）。定向重放的充分性由 <code>src/</code> 全量扫描 <strong>0 <code>unsafe</code></strong> 支撑——无 unsafe 则 metaprogram 无法绕过内核，environment hacking 只可能藏于自定义宏展开与显式 <code>addDecl</code>；本次 30 模块覆盖唯一 <code>addDecl</code> + 宏定义文件 67 个中的 30 个（其余 37 个未重放）。</p>
+      <p style="font-size:14px;color:var(--ink-soft)">完整清单与结果见仓库 <code>verification/04-scripts/leanchecker_targeted_replay_results.md</code>。</p>
+    </section>
+
+    <section id="log">
+      <h2>⑥ 完整验证日志</h2>
+      <p class="sub">收录全量编译日志（<code>full_build.log</code>）与 <code>#print axioms</code> 五个终定理的展开类型。</p>
+
+      <h3>全量编译日志（摘要）</h3>
+      <table>
+        <tr><th>指标</th><th class="num">值</th></tr>
+        <tr><td>完成时刻</td><td class="num">2026-11-25 03:27:08 CST</td></tr>
+        <tr><td>总耗时</td><td class="num">61.54 小时（61h 32m）</td></tr>
+        <tr><td>模块 / 分层</td><td class="num">175,187 / 203（level 0–202）</td></tr>
+        <tr><td>编译错误</td><td class="num">0</td></tr>
+        <tr><td>jobs</td><td class="num">8 / 12 / 16 自适应</td></tr>
+      </table>
+      <p style="font-size:14px;color:var(--ink-soft)">完整原始日志 <code>full_build.log</code>（sha256 <code>6badec61…</code>）见「下载」页。</p>
+
+      <h3>五终定理公理依赖实测输出</h3>
+      <blockquote class="ok">
+        <p><strong>零额外公理。</strong> 五定理 <code>#print axioms</code> 实测输出逐字如下：</p>
+      </blockquote>
+      <pre><code>'riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'riemannZeta_eq_zero_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LFunction_ne_zero_of_half_lt_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LFunction_eq_zero_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LFunction_eq_zero_re_of_isPrimitive' depends on axioms: [propext, Classical.choice, Quot.sound]</code></pre>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
+    <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
+    <p style="margin-top:8px">RH / VERIFY · 验证档案</p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v6 · 2026-11-29 · <a href="changelog.html">修订记录 →</a></p>
+  </footer>
+</body>
+</html>

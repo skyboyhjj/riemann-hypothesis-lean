@@ -15,12 +15,7 @@
         <a href="news.html">最新动态</a>
         <a href="readings.html">我的读解</a>
         <a href="readings-log.html">读解日志</a>
-        <a href="reproduction.html">独立复现</a>
-        <a href="structure.html">结构消化</a>
-        <a href="machine.html">机器遥测</a>
-        <a href="results.html">结论</a>
-        <a href="crosscheck.html">双机交叉</a>
-        <a href="log.html">验证日志</a>
+        <a href="archive.html">验证档案</a>
         <a href="downloads.html">下载</a>
         <a href="changelog.html" class="active">修订记录</a>
       </nav>
@@ -37,8 +32,8 @@
     <section>
       <h2>当前数据版本</h2>
       <div class="stat-grid">
-        <div class="stat-card"><div class="stat-value">v5</div><div class="stat-label">数据版本</div></div>
-        <div class="stat-card"><div class="stat-value">2026-11-28</div><div class="stat-label">最近修订</div></div>
+        <div class="stat-card"><div class="stat-value">v6</div><div class="stat-label">数据版本</div></div>
+        <div class="stat-card"><div class="stat-value">2026-11-29</div><div class="stat-label">最近修订</div></div>
         <div class="stat-card"><div class="stat-value">全文口径</div><div class="stat-label">读文件范围</div></div>
       </div>
       <blockquote class="warn">
@@ -49,6 +44,17 @@
 
     <section>
       <h2>修订台账</h2>
+
+      <h3>第七轮 · 站点精炼合并：验证侧合一页档案（2026-11-29）</h3>
+      <p style="font-size:13px;color:var(--ink-soft)">证据：无数据改动，纯结构合并；六页内容迁入 <code>archive.html</code></p>
+      <table>
+        <tr><th>页面</th><th>改动</th><th>说明</th></tr>
+        <tr><td>验证档案（新增）</td><td>新增 <code>archive.html</code></td><td>独立复现 / 结构消化 / 机器遥测 / 结论 / 双机交叉 / 验证日志 六页合并为一页，锚点分节</td></tr>
+        <tr><td>全站 7 页</td><td>导航删 6 项、插入「验证档案」第 5 位</td><td>首页 → 最新动态 → 我的读解 → 读解日志 → 验证档案 → 下载 → 修订记录</td></tr>
+        <tr><td>我的读解</td><td>「开放问题」扩为独立清单</td><td>方向 A/B/C + 文献表 §6 七缺口，前移至核心论点之后</td></tr>
+        <tr><td>删除 6 页</td><td>删 <code>reproduction/structure/machine/results/crosscheck/log.html</code></td><td>内容已迁入档案页</td></tr>
+        <tr><td>全站</td><td>footer 数据版本 → v6</td><td>版本统一</td></tr>
+      </table>
 
       <h3>第六轮 · 新增「读解日志」页 + 全站导航更新（2026-11-28）</h3>
       <p style="font-size:13px;color:var(--ink-soft)">证据：读解台账 <code>verification/01-readings/</code>（11 篇）</p>
@@ -128,7 +134,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 修订记录</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v5 · 2026-11-28</p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v6 · 2026-11-29</p>
   </footer>
 </body>
 </html>
