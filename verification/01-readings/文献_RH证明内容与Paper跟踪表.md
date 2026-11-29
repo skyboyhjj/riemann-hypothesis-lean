@@ -263,7 +263,7 @@ Zhang 的 5 页论文把这个展开成正式证明，主定理是 A¹ 情形：
 
 | 问题 | 现在的位置 | 下一步看什么 |
 | :-- | :-- | :-- |
-| 「真实几何」那一环是否真有桥接 | `anyGeometry` 字面 0 次（短版）；`oAt_any` 只要 `Lam3`、`oAt_geoOf` 多要 `IsGeoOf` | 读 `New/` 里是否有替代物；或等作者解释「`*_alt` 系列为何不需要 `IsGeoOf`」 |
+| 「真实几何」那一环是否真有桥接 | ✅ 已核（2026-11-29）：短版无几何谓词抽象，真实几何论证（`sphericalCompat_std` + `frame_theorem`）直接进链 | 见 `读解_方向B_anyGeometry替代物语义层.md`；「桥接定理本身是否名副其实」移到 Lib 层（方向 D） |
 | 那篇 Deligne 界论文是否被同行接受 | arXiv 预印本，11-23 提交，5 页 | 看 arXiv 引用、MathOverflow/X 上的讨论 |
 | 五定理之外的 GRH 边界 | 后三个定理不管 `re s ≤ 0` 的零点 | 看 `Statements.lean` 的四个定义与 Mathlib 的 `RiemannHypothesis` 是否同型 |
 
@@ -338,7 +338,7 @@ Zhang 的 5 页论文把这个展开成正式证明，主定理是 A¹ 情形：
 | Hexagon `2611.00789` 全文 | 只核摘要 | 若需对照 Zhang 的方法差异再读 |
 | Nielsen 全文 | 只核三条主张 | PhilArchive 页面 |
 | Maynard 访谈英文原声 | 未取得 | YouTube 不可达；可用字幕站或返朴译本对照 |
-| `New/` 里是否存在 `anyGeometry` 的替代物 | 字面 0 次，未深查语义层 | 按 GUIDE 读 `UpperBound/Objects/` 与 `Reduction/Data/` |
+| `New/` 里是否存在 `anyGeometry` 的替代物 | ✅ 已核语义层（2026-11-29）：无替代物——重构掉了几何谓词抽象层，真实几何论证直接进链 | 见 `读解_方向B_anyGeometry替代物语义层.md` |
 
 ---
 
