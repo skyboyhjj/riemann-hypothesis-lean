@@ -9,7 +9,7 @@ Anthropic 的 Luke Sernau 等用 Claude 将 Alpöge 原始证明从 ≈1740 万�
 | 版本 | 行数 | 说明 |
 | :-- | --: | :-- |
 | `grh/` | ≈47.7 万行（README 称 30 万） | readable edition（可读版），从 `GUIDE.md` 开始 |
-| `grh-compact/` | ≈11.3 万行（README 称 7.6 万，实为 Lib-only 口径） | compact edition（紧凑版），同一核心 + 四个推论 |
+| `grh-compact/` | 7.6 万代码行（总 11.3 万行） | compact edition（紧凑版），同一核心 + 四个推论 |
 
 仓库：`lsernau/grh-lean`；需 Lean v4.35.0 + Mathlib @ 56a00585；README 自述「仅通过机器检查、无人通读、无配套论文」。
 
