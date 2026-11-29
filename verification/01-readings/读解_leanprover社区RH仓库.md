@@ -305,4 +305,4 @@
 
 - 算据脚本：`verify_rhcomm.py`（七组，数据来自 2026-11-29 20:50 的 API 抓取）
 - 算据汇编：`附录_rhcomm仓库_算据脚本.md`
-- 抓取原文件：`repo.json`、`README.md`、`AGENTS.md`、分支与提交列表
+- 抓取原文件：`repo.json`（组 A 元数据底座）；组 B–F 数据（PR 详情、贡献者、分支、README.md、AGENTS.md）以常量写进脚本，未单独存 JSON
