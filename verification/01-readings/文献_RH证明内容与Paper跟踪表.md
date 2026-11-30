@@ -273,7 +273,7 @@ Zhang 的 5 页论文把这个展开成正式证明，主定理是 A¹ 情形：
 - **用途**：给主项所依赖的周期赋值（高度估计）。
 
 **[23] Andreatta, F.; Goren, E. Z.; Howard, B.; Madapusi Pera, K.** «Faltings heights of abelian varieties with complex multiplication». *Ann. of Math. (2)* **187** (2018), no. 2, 391–531. DOI: 10.4007/annals.2018.187.2.3
-- **用途**：averaged Colmez 的第二条来源。**注意：[16] 摘要同时引 [22] 与 [23]，但 Lean 的 `external.lean` 只声明 [22] 一条**——论文侧与 Lean 侧的计数不一致，这是核对时最该盯的一处。
+- **用途**：averaged Colmez 的第二条来源。**已核（★ 2026-11-30）：** 论文侧（摘要 + `introduction.tex` L90 + `literature.tex` L15）并列引 [22] 与 [23]，但 [23] 是同一公式的**独立证明**（原话 `proved independently by`）；Lean 侧 `external.lean` 只声明 [22] Theorem 1.1 作公理，因两来源证同一公式、取其一即充分——**非缺口、非漏引用，是严谨的并列挂名**。
 
 **[24] Dasgupta, S. & Kakde, M.** «On the Brumer–Stark conjecture». *Ann. of Math. (2)* **197** (2023), no. 1, 289–388. DOI: 10.4007/annals.2023.197.1.5
 - **用途**：误差项里 Selmer 群的上界（away from 2）。
@@ -521,7 +521,7 @@ Zhang 的 5 页论文把这个展开成正式证明，主定理是 A¹ 情形：
 | :-- | :-- | :-- |
 | 「真实几何」那一环是否真有桥接 | `anyGeometry` 字面 0 次（短版）；`oAt_any` 只要 `Lam3`、`oAt_geoOf` 多要 `IsGeoOf` | 第三方独立审计 `oAt_geoOf` 的构造 |
 | [16] 三条输入的 Lean 陈述是否忠实于原文 | `external.lean` 注释齐全，但只核到书目层 | 比对 `sections/inputs.tex` 与原文定理逐条 |
-| **论文侧引 [22]+[23] 两条，Lean 侧只声明 [22] 一条** | `paper.pdf` 摘要 vs `external.lean` | 查 AGHMP 是否被并入 Yuan–Zhang，还是漏了一处 |
+| ~~论文侧引 [22]+[23] 两条，Lean 侧只声明 [22] 一条~~ ✅ 已核（2026-11-30） | AGHMP 是同一公式的**独立证明**（`proved independently by`），Lean 取 Yuan–Zhang Thm 1.1 其一充分 | 非缺口 |
 | ICARM 4239 秩恰为 32 | 仅 [17] 一篇 | 找做下降计算的人独立复核 |
 
 ### 5.4 「这一族方法能走多远」的判据
