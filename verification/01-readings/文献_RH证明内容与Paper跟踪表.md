@@ -239,7 +239,7 @@ Zhang 的 5 页论文把这个展开成正式证明，主定理是 A¹ 情形：
 
 **[20] AxiomMath/DedekindZetaZeroFree**（Lean 4 仓库）
 - **内容**：Cureton–Thorner 拟黎曼猜想零自由区的形式化底座。**[16] 的论证全程踩在它上面。**
-- **读解**：媒体所称「自研系统此前证出的戴金德 ζ 无零点区底座」，实际来源是这篇形式化——**它不是 Axiom 的原创数学，是把别人的 31/32 零自由区搬进 Lean**。这一点值得单独核。
+- **读解（已核 ★ 2026-11-30）**：媒体所称「自研系统此前证出的戴德金 ζ 无零点区底座」——**「自研」混淆了「数学发现」与「形式化验证」**。数学判断由 Cureton 与 Thorner 做出（`README.md` / `formalization.yaml` 一手声明），Axiom 的贡献是 AxiomProver 生成 Lean 证明，不是原创数学。**[16] 经 `lakefile.toml` 声明 `require "dedekind_zeta"` 依赖本仓库（@`15f9d0d3`），并被 `main.lean`、`Lib/Analytic/*`、`New/BrumerStark/*` 等大量模块 import，全程踩在它上面已坐实。**
 
 **[26] leanprover-community/riemann-hypothesis**（社区清理工程，2026-11 起）
 - **内容**：把 Alpöge 那套 1,737 万行**改写成人类可读可维护**的版本。约 9.25 天内 1,107 个 PR、约 1,200 PR/天、1,060 open、90 贡献者（kim-em、rohanarun、Deicyde）。
