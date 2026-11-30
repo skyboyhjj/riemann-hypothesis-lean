@@ -148,17 +148,20 @@
 
     <section>
       <h2>推荐阅读（按投入产出比）</h2>
-      <p>想真正「看懂」这份证明，最短路径不到 40 页：<strong>Zhang 5 页 + Alpöge 脚注 3 + grh-lean 的 GUIDE</strong>。按性价比排序如下：</p>
+      <p>想真正「看懂」这条线，按投入产出比排序的十条路径（<strong>Zhang 5 页</strong> 与 <strong>rank32</strong> 是当前最值得先看的两块）：</p>
       <ol>
         <li><a href="https://arxiv.org/abs/2611.30749" target="_blank">Zhang, <em>Notes on an elementary proof of Weil II from Hexagon</em></a>（arXiv:2611.30749 · 5 页）—— 最短、最完整、可读的数学证明；一次看懂「极简」到底简在哪。</li>
+        <li><a href="https://github.com/AxiomMath/erh-preprint/blob/main/paper.tex" target="_blank">Axiom 报告摘要 + <code>sections/scope.tex</code></a>（数页）—— 看清全实域 ERH 的适用范围与假设边界；「Report」二字在此。</li>
+        <li><a href="https://github.com/AxiomMath/erh-totally-real/blob/main/external.lean" target="_blank">erh-totally-real 的 README + <code>external.lean</code> + <code>main.lean</code></a>（约 12 KB）—— 三条公理、七条定理、条件边界，读完这件事的性质就定了。</li>
         <li><a href="https://alpo.ge/remark.pdf" target="_blank">Alpöge, <em>remark</em></a>（正文第三段 + 脚注 3 · 约 1 页）—— 一手思路，比任何转述都硬。</li>
+        <li><a href="https://github.com/AxiomMath/erh-preprint/blob/main/rank32/rank32_paper.pdf" target="_blank">Axiom rank32 论文</a>（33 万字符）—— <strong>最容易在几周内收到外部意见的一块</strong>，值得找人独立核。</li>
         <li><a href="https://doi.org/10.1090/S0025-5718-1976-0457374-X" target="_blank">Schoenfeld 1976, Thm 10</a>（1 条定理）—— 把 RH 变成一条可查的不等式，便于向非专家解释。</li>
         <li><a href="https://github.com/lsernau/grh-lean/blob/main/grh/GUIDE.md" target="_blank">grh-lean 的 GUIDE + Statements + Main</a>（约 30 页）—— 看懂五个定理如何归约到一个核心。</li>
         <li><a href="https://github.com/lsernau/grh-lean/blob/main/grh/src/New/Reduction/MainInequality.lean" target="_blank"><code>New/Reduction/MainInequality.lean</code> 头部</a>（数页）—— 全篇收口处；输入、相消、误差都在这里。</li>
-        <li><a href="https://doi.org/10.1007/BF02684373" target="_blank">Deligne 1974, <em>La conjecture de Weil. I</em></a>（引言 + 主定理陈述）—— 知道被「更简单重证」的原对象长什么样。</li>
-        <li><a href="https://github.com/lsernau/grh-lean/tree/main/grh/src/New/UpperBound/ElementaryDivisors" target="_blank"><code>New/UpperBound/ElementaryDivisors/</code></a>（10 文件 / 8,308 行）—— 想看 Stepanov 的形式化实现（<code>RootLemma</code> 的 <code>stepanov_count</code>）时再进。</li>
+        <li><a href="https://hexagonmath.org/2610.00200v1" target="_blank">Cureton–Thorner, 31/32 零自由区</a>—— 不知道 31/32 从哪来，就看不懂全实域 ERH 在推什么。</li>
+        <li><a href="https://github.com/TauCetiProject/TauCeti" target="_blank">TauCetiRoadmap/ShortGRH 的 <code>GRH.toml</code> 与 <code>PROGRESS.md</code></a>（30 KB）—— 看「重做」路线怎么拆 3,799 个目标。</li>
       </ol>
-      <p style="font-size:14px;color:var(--ink-soft)">完整阅读顺序与「不必读」清单见 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/文献_RH证明内容与Paper跟踪表.md" target="_blank"><code>文献表 §4</code></a>。</p>
+      <p style="font-size:14px;color:var(--ink-soft)">完整阅读顺序与「不必读」清单见 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/文献_RH证明内容与Paper跟踪表.md" target="_blank"><code>文献表 §5.1</code></a>。</p>
     </section>
 
   </main>
@@ -167,7 +170,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 我的读解</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v8 · 2026-11-29 · <a href="changelog.html">修订记录 →</a></p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v9 · 2026-11-30 · <a href="changelog.html">修订记录 →</a></p>
   </footer>
 </body>
 </html>
