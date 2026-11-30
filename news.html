@@ -40,13 +40,18 @@
       </blockquote>
       <div class="timeline">
         <div class="timeline-item">
+          <div class="timeline-date">2026-11-29</div>
+          <h4>Axiom 在 Lean 4 中证得「全实域 + CM 域」广义黎曼猜想（ERH）<span class="tag-new">新</span></h4>
+          <p>洪乐潼（Carina Hong）创立的 AI 数学公司 Axiom 于 11-29（19:03 UTC）在 X 宣布两项 Lean 4 形式化结果：戴德金 ζ 函数在全实域与 CM 复乘域上无 <code>Re s &gt; 1/2</code> 零点（ERH 限定版），以及经 Weil 猜想给出的广义 Ramanujan–Petersson 猜想新路径。仓库 <a href="https://github.com/AxiomMath/erh-totally-real">github.com/AxiomMath/erh-totally-real</a> 已公开（约 133 万行），但证明<strong>条件于 3 条已发表定理（作公理引入：Averaged Colmez / Brumer–Stark / Brumer–Stark over Z）+ 3 条标准公理</strong>，论文「ERH Hexagon」标 to appear、尚未公开，<strong>尚无独立认证</strong>（报道见 <a href="https://finance.sina.com.cn/wm/2026-11-30/doc-inkannmn3585029.shtml">新智元</a>）。</p>
+        </div>
+        <div class="timeline-item">
           <div class="timeline-date">2026-11-28</div>
-          <h4>本项目：IP121（14G）独立复验 lsernau 精简版通过 <span class="tag-new">新</span></h4>
+          <h4>本项目：IP121（14G）独立复验 lsernau 精简版通过</h4>
           <p>IP47 释放后，本项目在保留机 IP121（8vCPU/14G）装 Lean 4.35.0，独立复验 <code>lsernau/grh-lean</code> compact 版（794 模块）：<code>lake build</code> 成功（9843 jobs、0 错误），峰值内存仅 8.98GB（olean mmap 共享，无需升级内存），<code>PrintAxioms</code> 5 定理仍仅依赖 3 条标准公理。与 11-27 在 IP47（128G）的结论一致，坐实「14G 内存即可跑通精简版」。</p>
         </div>
         <div class="timeline-item">
           <div class="timeline-date">2026-11-27</div>
-          <h4>本项目 P0+P1：anyGeometry 去留 + 独立编译坐实 <span class="tag-new">新</span></h4>
+          <h4>本项目 P0+P1：anyGeometry 去留 + 独立编译坐实</h4>
           <p>Sernau 精简版（<a href="https://github.com/lsernau/grh-lean">lsernau/grh-lean</a>，7.6 万代码行）删除 <code>anyGeometry</code>/<code>IsGeoOf</code> 后，本项目在 IP47 独立 <code>lake build</code>（9843 jobs、0 错误）+ <code>PrintAxioms</code>（5 定理仅 3 公理）→ 坐实「短版不依赖 <code>anyGeometry</code>」，真实几何论证（theta/Shimura/cohomology）完整保留。</p>
         </div>
         <div class="timeline-item">
