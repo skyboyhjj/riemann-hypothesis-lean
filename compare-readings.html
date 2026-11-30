@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>对比读解 · RH / VERIFY</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .cmp-note { font-size: 14px; color: var(--ink-soft); margin: 10px 0 22px; }
+    .cmp-note b { font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0 26px; }
+    th, td { border: 1px solid var(--line, #e5e7eb); padding: 8px 10px; font-size: 14px; text-align: left; vertical-align: top; }
+    th { background: var(--bg-soft, #f8f9fb); font-weight: 700; }
+    code { font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand"><a href="index.html">RH <span class="sep">/</span> VERIFY<span class="en">黎曼猜想 · Lean 形式化独立复现</span></a></div>
+      <nav class="site-nav">
+        <a href="index.html">首页</a>
+        <a href="news.html">最新动态</a>
+        <a href="readings.html">我的读解</a>
+        <a href="readings-log.html">读解日志</a>
+        <a href="compare-readings.html" class="active">对比读解</a>
+        <a href="archive.html">验证档案</a>
+        <a href="downloads.html">下载</a>
+        <a href="changelog.html">修订记录</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="badge-row"><span class="badge accent">对比读解</span><span class="badge ok">三条路线 · 并行对照</span></div>
+      <h1>对比读解</h1>
+      <p class="sub">把「验证 / 清理 / 重做 / 拼接」四条线并排看，看同一份 RH 证明在不同坐标系里长什么样。重做路线的每一步推进，都对照到我们读过的 grh-lean 结构上。</p>
+    </section>
+
+    <section>
+      <h2>一、四条路线的分工</h2>
+      <p class="cmp-note">对 Alpöge × Claude 那份证明，社区同时走了四条路——它们不是竞争，是分工。</p>
+      <table>
+        <tr><th>路线</th><th>做什么</th><th>代表</th><th>解决</th></tr>
+        <tr><td><b>验证</b></td><td>独立复现「所证即 RH」</td><td>本仓库（grh-lean 三内核 / 双机交叉）</td><td>「能不能信」</td></tr>
+        <tr><td><b>清理</b></td><td>把代码改成可读、可维护</td><td>leanprover-community/riemann-hypothesis（~1 万 PR）</td><td>「人能读」</td></tr>
+        <tr><td><b>重做</b></td><td>不碰原代码，从数学步骤重形式化</td><td>TauCeti / ShortGRH（3,799 目标 / 0 完成）</td><td>「思想能传」</td></tr>
+        <tr><td><b>拼接</b></td><td>已证定理 + 已有代码组装新结论</td><td>AxiomMath/erh-totally-real（条件于 3 条公理）</td><td>「版图能扩」</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>二、「做法」换成了「对象」</h2>
+      <p class="cmp-note">重做路线写 roadmap 时，把 grh-lean 的目录名（说的是<b>做法</b>）重新组织到了数学对象的坐标系里。</p>
+      <table>
+        <tr><th>grh-lean 目录（做法）</th><th>roadmap 主题（对象）</th></tr>
+        <tr><td><code>Spanning</code>（张成）</td><td><code>CompositeThetaLiftsAndShortForms</code>（复合 theta lift 与短形式）</td></tr>
+        <tr><td><code>Congruences</code>（同余）</td><td><code>CongruencesOfTwistedThetaLifts</code>（扭 theta lift 的同余）</td></tr>
+        <tr><td><code>Determinant</code>（行列式）</td><td><code>DeterminantsOfThetaLiftChains</code>（theta lift 链的行列式）</td></tr>
+        <tr><td><code>Derivatives</code>（导数）</td><td><code>DivisibilityOfThetaDerivatives</code>（theta 导子的整除性）</td></tr>
+        <tr><td><code>UpperBound + OneLift</code></td><td><code>OneSidedPrimeSumBoundsAndAdmissibleData</code>（单边素数和界与可容数据）</td></tr>
+      </table>
+      <p class="cmp-note">还有几个主题在 grh-lean 目录里<b>没有对应词</b>：<code>SiegelWeilAndRallisFormulasOnUnitaryGroups</code>、<code>GaloisRepresentationsOfUnitaryEigenforms</code>、<code>SelmerBoundsForAnticyclotomicTwists</code>——写 roadmap 的人不是「翻译目录名」，是把论证重新组织到数学的坐标系里。</p>
+    </section>
+
+    <section>
+      <h2>三、重做路线的推进：六条新定理（2026-11-27 → 11-29）</h2>
+      <p class="cmp-note">TauCeti ShortGRH 的第二份进度报告落了几条硬定理。把它们对照到 grh-lean 的结构，能看到重做是<b>自下而上</b>——先把「对象」的地基夯实。</p>
+      <table>
+        <tr><th>新定理</th><th>数学对象</th><th>roadmap 主题</th><th>grh-lean 对应</th><th>层级</th></tr>
+        <tr><td><code>Fock.pairWeil</code></td><td>矩阵 Fock 空间对偶对作用</td><td>HolomorphicDiscreteSeriesOfUnitaryGroups</td><td>OneLift（W→V 提升）</td><td>振荡表示地基</td></tr>
+        <tr><td><code>Fock.lintegral_enorm_pow…</code></td><td>齐次多项式向量高斯矩</td><td>同上</td><td>UpperBound</td><td>解析控制地基</td></tr>
+        <tr><td><code>Fock.norm_toLp_pow…</code></td><td>矩阵系数衰减</td><td>同上</td><td>UpperBound</td><td>解析控制地基</td></tr>
+        <tr><td><code>AppellHumbertData.eq_exp_of_ne_zero</code></td><td>theta 函数非零刻画</td><td>AbelianSchemesWithThetaStructures</td><td>OneLift / AppellHumbert</td><td>theta 结构地基</td></tr>
+        <tr><td><code>AbelianScheme.appTop_eq…</code></td><td>阿贝尔概形基变换正则函数沿纤维常值</td><td>同上</td><td>—</td><td>几何地基</td></tr>
+        <tr><td><code>Matrix.IsGramSection.lintegral_eq…</code></td><td>Hermitian 对合极式公式</td><td>DeterminantsOfThetaLiftChains</td><td>Determinant</td><td>测度比较地基</td></tr>
+      </table>
+      <p class="cmp-note">六条里五条是 theta 提升 / theta 结构的<b>原料</b>（Fock 空间、theta 函数、阿贝尔概形），一条（极式公式）触到「测度比较」。每一处都带明确边界——<code>pairWeil</code> 文件头明写「no infinitesimal action or assertion about harmonic vectors is made here」。</p>
+    </section>
+
+    <section>
+      <h2>四、评估：离协体积界还有多远</h2>
+      <p class="cmp-note">重做路线自己划了边界。第二份进度报告的原话：</p>
+      <blockquote>These are ingredients for theta lifts, not yet the adelic theta kernels or the seesaw identity. The covolume bounds needed for the GRH argument remain open.</blockquote>
+      <p class="cmp-note">对照我们读过的 grh-lean 收口处：协体积界正是 <code>New/Reduction/Lattices/TwistedLattice.lean</code> 的 <code>covolume_add_index_nonneg</code>——「非零 Gram 行列式 + 乘积公式」那一层。重做路线目前还在铺它<b>下面</b>的 theta 函数与 Fock 空间地基，还没摸到行列式夹逼这个收口。结论：<b>目标完成仍 0 / 3,799，但地基在一条一条地夯实；「填不出来的地方，就是没理解的地方」。</b></p>
+    </section>
+
+    <section>
+      <h2>五、跟踪</h2>
+      <p class="cmp-note">本页对照的基础数据来自 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_TauCeti与ShortGRH路线.md" target="_blank">读解_TauCeti与ShortGRH路线</a>（锁定抓取 2026-11-29 21:40）。ShortGRH 目标完成数由「TauCeti ShortGRH 进展跟踪」自动化任务每日 09:30 核对（<code>GRH-targets.md</code> 的 <code>[x]</code> 计数），有首次完成时更新此页。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
+    <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
+    <p style="margin-top:8px">RH / VERIFY · 对比读解</p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 <a href="changelog.html">v10</a> · 2026-11-30</p>
+  </footer>
+</body>
+</html>
