@@ -332,3 +332,4 @@
 - 算据脚本：`verify_tauceti.py`（七组）
 - 算据汇编：`附录_TauCeti与ShortGRH_算据脚本.md`
 - 抓取原文件：`README.md`、`AGENTS.md`、`COORDINATION.md`、`GRH.toml`、`GRH-targets.md`(949,917 B)、`sgrh_STATUS.md`、`sgrh_PROGRESS.md`、`sgrh_README.md`
+- 依赖图测绘：`读解_GRH-targets依赖图测绘.md`（配套，测绘 3,799 目标的 needs/serves 依赖网）
