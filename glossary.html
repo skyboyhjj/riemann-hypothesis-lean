@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>名词解释 · RH / VERIFY</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .gloss-group { margin: 8px 0 26px; }
+    .gloss-term { font-weight: 700; }
+    .gloss-term .en { font-weight: 400; color: var(--ink-soft); font-size: 13px; }
+    .gloss-def { font-size: 14px; line-height: 1.7; margin: 4px 0 0 0; }
+    .gloss-tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+    .tag-side { background: var(--bg-soft, #f0f0f3); color: var(--ink-soft); }
+    .tag-unverified { background: #fdecec; color: #b42318; }
+    .gloss-note { font-size: 13px; color: var(--ink-soft); margin: 6px 0 22px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand"><a href="index.html">RH <span class="sep">/</span> VERIFY<span class="en">黎曼猜想 · Lean 形式化独立复现</span></a></div>
+      <nav class="site-nav">
+        <a href="index.html">首页</a>
+        <a href="news.html">最新动态</a>
+        <a href="readings.html">我的读解</a>
+        <a href="readings-log.html">读解日志</a>
+        <a href="compare-readings.html">对比读解</a>
+        <a href="archive.html">验证档案</a>
+        <a href="downloads.html">下载</a>
+        <a href="glossary.html" class="active">名词解释</a>
+        <a href="changelog.html">修订记录</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="badge-row"><span class="badge accent">名词解释</span><span class="badge ok">本站口径 · 非专家友好</span></div>
+      <h1>名词解释</h1>
+      <p class="sub">给第一次来的读者。只解释本站用到的词，按「对象 → 手段 → 本站纪律 → 证明链术语 → 旁支」排。带 <span class="gloss-tag tag-unverified">未核验</span> 的是本站没有核实、不背书的说法。</p>
+    </section>
+
+    <section>
+      <h2>一、对象：到底在证什么</h2>
+      <div class="gloss-group">
+        <p class="gloss-term">黎曼 ζ 函数 / 黎曼猜想（RH）<span class="en">Riemann zeta · Riemann Hypothesis</span></p>
+        <p class="gloss-def">ζ(s) 是一个复变函数，把素数的分布编码进去。RH 断言它的非平凡零点全部落在实部等于 1/2 的那条竖线上。这对估计素数分布的误差很重要。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">临界线 / 零自由区<span class="en">critical line · zero-free region</span></p>
+        <p class="gloss-def">临界线是 Re(s)=1/2 那条竖线；零自由区是「已经证明确实没有零点」的区域（例如 Re s &gt; 1）。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">L 函数 / 广义黎曼猜想（GRH）<span class="en">L-functions · GRH</span></p>
+        <p class="gloss-def">把 ζ 的零点问题推广到一类叫 L 函数的对象。本站核验的对象，是 Alpöge × Claude 那条关于<b>狄利克雷 L 函数</b>（任意模 N、任意特征）的声明：在 Re s &gt; 1/2 无零点（主特征在 s=1 的极点除外）。注意该声明对 Re s ≤ 0 的零点没说什么。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">Dedekind ζ / 全实域 / ERH<span class="en">Dedekind zeta · totally real · extended RH</span></p>
+        <p class="gloss-def">另一支（Axiom 侧）把断言搬到全实域与 CM 域的 Dedekind ζ 上。这是与 Alpöge 那条<b>不同的一条主线</b>，本站标为「旁支」——它条件于三条已发表的定理（详见读解），不等于独立证出。</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>二、手段：形式化在做什么</h2>
+      <div class="gloss-group">
+        <p class="gloss-term">形式化证明<span class="en">formal proof</span></p>
+        <p class="gloss-def">用一套明确的数学语言写出命题与推理，让电脑按规则检查「结论能否推出」。关键还有第二步：<b>确认写进系统的命题，确实是原来想证的那道题</b>——这就是本站「复现」的前提，也叫「所证即所欲证」。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">Lean / Mathlib / 证明内核<span class="en">Lean · Mathlib · kernel</span></p>
+        <p class="gloss-def">Lean 是写和检查形式化证明的工具；Mathlib 是配套的数学库（可复用的定义与定理）；内核（kernel）只按极小的推理规则检查证明，是「信任的根基」。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">公理 / 引理 / 定理<span class="en">axiom · lemma · theorem</span></p>
+        <p class="gloss-def">公理是论证采用的基本假设（本仓库一条主线把三条已发表的定理当作 axiom 引入）；引理是已证、用于推进的中间结果；定理是最终结论。同一套公理能推出新定理，也能支撑新证法。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">sorry / 零 sorry<span class="en">sorry · sorry-free</span></p>
+        <p class="gloss-def"><code>sorry</code> 是 Lean 里「此处证明省略」的占位符；「零 sorry」指全库没有一处省略。但注意：<b>零 sorry ≠ 零公理</b>——可以显式声明 axiom，却没有 sorry。</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>三、本站的做法与纪律</h2>
+      <div class="gloss-group">
+        <p class="gloss-term">复现 vs 验证<span class="en">reproduction · verification</span></p>
+        <p class="gloss-def">本站做的是「第三方复现验证」：独立确认「所证即 RH」并外部重编译。我们<b>不背书「证明为真」</b>，只如实标注每一条结论能核到哪一层。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">三条铁律<span class="en">the three rules</span></p>
+        <p class="gloss-def">① <code>main</code> 永不提交，恒等于上游 SHA；② 自撰材料全进 <code>custom</code> 分支的 <code>verification/</code>；③ <code>src/</code> 永不改动——一改「复现前提」就塌了。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">可靠性分级<span class="en">reliability grades</span></p>
+        <p class="gloss-def">★ 严格（一手可查、实测可复现）· ◐ 中（区间估计/部分核实/措辞层）· ✗ 错（与一手矛盾）· ○ 遗漏（漏了重要项）· 未确证（查不到/无法核实）。读解里每条结论都标一级。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">双机交叉 / 独立重编译<span class="en">two-machine cross-check</span></p>
+        <p class="gloss-def">用两台机器分别重编译比对结果，排除单机环境偶然性。本站的「六层证据」之一。</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>四、证明链里的术语（方向 C / D 核心）</h2>
+      <div class="gloss-group">
+        <p class="gloss-term">theta 提升<span class="en">theta lift</span></p>
+        <p class="gloss-def">函数域上的 Stepanov 论证用「重数」，整数上没有重数这个东西；于是改用<b>一串 theta 提升</b>充当重数的替身，链长取 √X。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">行列式夹逼<span class="en">determinant squeeze</span></p>
+        <p class="gloss-def">核心方法：取迭代 theta 提升的行列式，夹在上下界之间；主项相消，剩下的是一侧素数求和估计，交给 Landau 型定理。这是两条主线（Alpöge / Axiom）共同的骨架。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">协体积界<span class="en">covolume bound</span></p>
+        <p class="gloss-def">夹逼所需的格协体积上界。在 TauCeti ShortGRH 的「重做」路线里，这是至今「remain open」的那一块——方向 C 读解判定：它正是收口处 <code>covolume_add_index_nonneg</code> 那一层。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">Shimura 均匀化 / étale 上同调 / Galois 表示<span class="en">Shimura uniformity · étale cohomology · Galois representations</span></p>
+        <p class="gloss-def">方向 D 审过的「自建几何语言」：仓库自建了这些词的替身并被实质调用，但<b>与标准理论的比较同构缺席</b>——「替身式名副其实」。详见方向 D 读解。</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>五、旁支（与本站核心无关，仅供对照）</h2>
+      <div class="gloss-group">
+        <p class="gloss-term">千禧年数学难题<span class="en">Millennium Prize Problems</span></p>
+        <p class="gloss-def">克雷数学研究所 2000 年公布的七道题，每题 100 万美元。RH 是其一。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">Navier–Stokes / P vs NP / VP vs VNP<span class="en">other problems</span> <span class="gloss-tag tag-side">旁支</span></p>
+        <p class="gloss-def">同属千禧难题或相关领域，但<b>与本站的 RH 验证无关</b>。相关「证明主张」本站均未核验，不背书。<span class="gloss-tag tag-unverified">未核验</span></p>
+      </div>
+    </section>
+
+    <p class="gloss-note">本页只解释本站用到的词，不充当通用百科。名词定义按本站读解的口径书写；涉及「某条声明是否成立」的一律以读解正文的可靠性分级为准。</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
+    <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
+    <p style="margin-top:8px">RH / VERIFY · 名词解释</p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 <a href="changelog.html">v11</a> · 2026-12-02</p>
+  </footer>
+</body>
+</html>
