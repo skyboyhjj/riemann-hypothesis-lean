@@ -1,6 +1,6 @@
 # SOP：名词待审与发布流程
 
-> 版本 1.0 · 2026-12-02 · 归属：RH/VERIFY 项目 · 关联规范：`rh-verify-sop` §8
+> 版本 1.1 · 2026-12-05 · 归属：RH/VERIFY 项目 · 关联规范：`rh-verify-sop` §8
 
 ## 1. 目的
 
@@ -42,8 +42,12 @@
   - 建议释义：1–2 句，非专家可读，口径与读解正文一致。
   - 出处：读解文件路径 + commit SHA，可回溯。
   - 可靠性标注：涉及「某断言是否成立」必标 ★/◐/✗/○/未确证；纯标准定义可不标；未确证的第三方宣称标「未核验」。
+  - 同步写一条记录到飞书 Base「RH 名词待审」（状态=待审；Base 只承载「状态 + 审核意见」两个动作字段，词条真相源仍是本文件）。
 
-### 4.3 审核（用户裁决）
+### 4.3 审核（用户在飞书 Base 裁决）
+
+- 审核入口：飞书 Base「RH 名词待审」`https://nf1eejaa0p.feishu.cn/base/VGs5b9LxwawtA5spGrGckyqknph`。
+- 用户在 Base 把「状态」标为通过 / 不通过 / 待定，并在「审核意见」栏写理由；执行端读 Base 后按下方标准执行发布。
 
 **通过标准（全部满足）**：
 
@@ -79,5 +83,6 @@
 ## 7. 关联文件
 
 - 待审队列：`verification/Glossary/名词_待审.md`
+- 飞书待审面板：`https://nf1eejaa0p.feishu.cn/base/VGs5b9LxwawtA5spGrGckyqknph`（承载「状态 + 审核意见」动作字段）
 - 发布目标：`site/glossary.html`（gh-pages 部署源）
 - 技能规范：`.trae/skills/rh-verify-sop/SKILL.md` §8
