@@ -234,6 +234,10 @@ Zhang 的 5 页论文把这个展开成正式证明，主定理是 A¹ 情形：
 - **内容**：把 [16] 的推导形式化。
 - **读解**：**只读三个文件**——`README.md`（2,897 B）、`external.lean`（4,725 B）、`main.lean`（4,471 B）。这三个读完，整件事的性质就定了。
 
+**[26] Holtz, O.** *The Riemann Hypothesis for humans*（6 页，arXiv:2612.03144，2026-12-02 提交）
+- **内容**：把 RH 归约到「惰性素数四次方取样的加权和单边不等式」，用 Mellin 变换 + 二次大筛 + Landau 定理搭「不等式 ⇒ 猜想」骨架。
+- **读解**：**归约不是证明**——带符号有限位算术界明确 `not derived here`；全文（含写作）由 ChatGPT Astra 6.2 Max 完成。与 Alpöge/Sernau/Rubinstein 同一根线的人类可读压缩版（读解见 `读解_Holtz_给人类看的黎曼猜想_归约提纲.md`）。
+
 **[19] AxiomMath/RamanujanPetersson**（Lean 4 仓库，1,261 个 `.lean`，11.5 MB）＋ *TechnicalReport.pdf*（10 页）
 - **内容**：全纯尖点形式（权 k ≥ 2、任意级与特征）的 Ramanujan–Petersson 界，给出**新证明路线**（不走 Deligne 的 Kuga–Sato 紧化，改在开模曲线上走四步捷径）。
 - **读解**：仓库含 `Challenge/`（只依赖 Mathlib 的证明声明，proof 处写 `sorry`）与 `Comparator/`，可用 Lean comparator 独立挑战。这是**唯一自带可复现挑战机制**的一项。
