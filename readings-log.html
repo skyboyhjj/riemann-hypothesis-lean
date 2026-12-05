@@ -44,7 +44,7 @@
 
   <main class="wrap">
     <section class="hero">
-      <div class="badge-row"><span class="badge accent">读解台账</span><span class="badge ok">13 篇</span></div>
+      <div class="badge-row"><span class="badge accent">读解台账</span><span class="badge ok">24 篇</span></div>
       <h1>读解日志</h1>
       <p class="sub">每一次读解的时间、对象、结论与分级，倒序可查。与「我的读解」互补——那页是综合，这页是逐条溯源。</p>
     </section>
@@ -70,6 +70,89 @@
             <div class="bd">
               <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_Riemann_con_leche_形式验证检查器的诞生.md" target="_blank">读解_Riemann_con_leche_形式验证检查器的诞生</a></div>
               <div class="cc">Breitner 的 con-leche 检查器：内核正确性从「信任」变「证明」（仅 3 条标准公理），但管不到定义层——与 anyGeometry 那条线同一落点</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-group">
+          <h3>2026-12-04 · 论文动态篇</h3>
+          <div class="log-entry" style="border-color:#b35900">
+            <div class="lv lv-mid">◐</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_12月上旬四篇论文动态_核实.md" target="_blank">读解_12月上旬四篇论文动态_核实</a></div>
+              <div class="cc">回原始来源核实四条新动态（日期/作者/自报数字），均「待观察」不背书</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-group">
+          <h3>2026-12-01 · 依赖图篇</h3>
+          <div class="log-entry" style="border-color:#1a7f37">
+            <div class="lv lv-star">★</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_GRH-targets依赖图测绘.md" target="_blank">读解_GRH-targets依赖图测绘</a></div>
+              <div class="cc">GRH-targets.md 是 3,799 节点 / 17,429 边 / 最长 109 层的机器生成依赖图，46% 跨 area</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-group">
+          <h3>2026-11-30 · 攻坚篇</h3>
+          <div class="log-entry" style="border-color:#1a7f37">
+            <div class="lv lv-star">★</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_方向C_行列式夹逼机制_严格化.md" target="_blank">读解_方向C_行列式夹逼机制_严格化</a></div>
+              <div class="cc">行列式方法替代正性严格化到 ★：核心下界只依赖 Gram 行列式非零 + 乘积公式 height(1)≥0，「正性被计数取代」由推断变字面可核</div>
+            </div>
+          </div>
+          <div class="log-entry" style="border-color:#b35900">
+            <div class="lv lv-mid">◐</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_方向D_Lib几何定理名副其实性.md" target="_blank">读解_方向D_Lib几何定理名副其实性</a></div>
+              <div class="cc">「替身式名副其实」——Lib 几何定理名是角色标签非定理宣称，连接自建体系与标准 étale/晶体上同调的比较同构全部缺席</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-group">
+          <h3>2026-11-30 · Axiom 核实篇</h3>
+          <div class="log-entry" style="border-color:#1a7f37">
+            <div class="lv lv-star">★</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_Axiom全实域CM域ERH声明_核实.md" target="_blank">读解_Axiom全实域CM域ERH声明_核实</a></div>
+              <div class="cc">核实 ERH + Ramanujan–Petersson 两项 Lean 结果（clone + 数行数 + 读 external.lean）</div>
+            </div>
+          </div>
+          <div class="log-entry" style="border-color:#1a7f37">
+            <div class="lv lv-star">★</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_Axiom_Colmez双来源与Lean单公理_核实.md" target="_blank">读解_Axiom_Colmez双来源与Lean单公理_核实</a></div>
+              <div class="cc">「非缺口」——AGHMP 是 averaged Colmez 公式的独立证明者，Lean 单公理充分，计数不一致是表观</div>
+            </div>
+          </div>
+          <div class="log-entry" style="border-color:#1a7f37">
+            <div class="lv lv-star">★</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_Axiom_DedekindZetaZeroFree自研说法_核实.md" target="_blank">读解_Axiom_DedekindZetaZeroFree自研说法_核实</a></div>
+              <div class="cc">「自研」混淆数学发现与形式化——31/32 零自由区是 Cureton–Thorner 原创，Axiom 只做 Lean 形式化</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-group">
+          <h3>2026-11-29 · 重做与社区篇</h3>
+          <div class="log-entry" style="border-color:#b35900">
+            <div class="lv lv-mid">◐</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_TauCeti与ShortGRH路线.md" target="_blank">读解_TauCeti与ShortGRH路线</a></div>
+              <div class="cc">ShortGRH 是「重做」非「清理」——3,799 待证目标 / 0 完成 / 131 领域</div>
+            </div>
+          </div>
+          <div class="log-entry" style="border-color:#1a7f37">
+            <div class="lv lv-star">★</div>
+            <div class="bd">
+              <div class="tt"><a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_leanprover社区RH仓库.md" target="_blank">读解_leanprover社区RH仓库</a></div>
+              <div class="cc">三到四天上万 PR / 90 位贡献者 / Mathlib 核心维护者审，AGENTS.md 规定「哪种改法更难读」</div>
             </div>
           </div>
         </div>
@@ -216,7 +299,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 读解日志</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 <a href="changelog.html">v13</a> · 2026-12-05</p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 <a href="changelog.html">v14</a> · 2026-12-05</p>
   </footer>
 </body>
 </html>
