@@ -238,6 +238,11 @@ Zhang 的 5 页论文把这个展开成正式证明，主定理是 A¹ 情形：
 - **内容**：把 RH 归约到「惰性素数四次方取样的加权和单边不等式」，用 Mellin 变换 + 二次大筛 + Landau 定理搭「不等式 ⇒ 猜想」骨架。
 - **读解**：**归约不是证明**——带符号有限位算术界明确 `not derived here`；全文（含写作）由 ChatGPT Astra 6.2 Max 完成。与 Alpöge/Sernau/Rubinstein 同一根线的人类可读压缩版（读解见 `读解_Holtz_给人类看的黎曼猜想_归约提纲.md`）。
 
+**[27] Rubinstein, M. O.** *An Outline of the Shortened Proof of the Riemann Hypothesis*（49 页，expository manuscript，v1.5.7，2026-11-29）
+- **内容**：把缩短版 RH 证明写成 15 步大纲（Landau 准则 → 惰性素数求和 → 正性 → 零密度 → 切比雪夫 → CM 整除 → Chowla–Selberg → Gram 行列式 → 三定理 → 主不等式 → seesaw → 二阶矩 → 乘积公式/Euler 系 → Dirichlet L）。
+- **读解**：**整条证明链的第一份「人类可读完整地图」**，与方向 A/C/D 逐环对上；「永不求值的主项」「Gram 行列式」两处正是方向 C 的协体积下界与行列式夹逼（读解见 `读解_Rubinstein_缩短版RH证明大纲_15步.md`）。
+- **URL**：https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf
+
 **[19] AxiomMath/RamanujanPetersson**（Lean 4 仓库，1,261 个 `.lean`，11.5 MB）＋ *TechnicalReport.pdf*（10 页）
 - **内容**：全纯尖点形式（权 k ≥ 2、任意级与特征）的 Ramanujan–Petersson 界，给出**新证明路线**（不走 Deligne 的 Kuga–Sato 紧化，改在开模曲线上走四步捷径）。
 - **读解**：仓库含 `Challenge/`（只依赖 Mathlib 的证明声明，proof 处写 `sorry`）与 `Comparator/`，可用 Lean comparator 独立挑战。这是**唯一自带可复现挑战机制**的一项。
