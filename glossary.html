@@ -16,6 +16,7 @@
     .gloss-note { font-size: 13px; color: var(--ink-soft); margin: 6px 0 22px; }
     .review-link { opacity: .22; text-decoration: none; transition: opacity .15s ease; }
     .review-link:hover { opacity: .9; }
+    .tag-strict { background: #eef4fb; color: #1f5fa8; }
   </style>
 </head>
 <body>
@@ -104,7 +105,31 @@
     </section>
 
     <section>
-      <h2>四、证明链里的术语（方向 C / D 核心）</h2>
+      <h2>四、证明链里的术语（Holtz 归约提纲）</h2>
+      <div class="gloss-group">
+        <p class="gloss-term">归约<span class="en">reduction</span> <span class="gloss-tag tag-strict">★ 严格</span></p>
+        <p class="gloss-def">把一个难题转成另一个命题，证「若 B 成立则 A 成立」，但 B 本身还没证。Holtz 证的是「四次方准则 ⇒ RH」，准则本身没证，所以这是归约、不是证明。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">四次方准则<span class="en">fourth-power criterion</span> <span class="gloss-tag tag-strict">★ 严格</span></p>
+        <p class="gloss-def">在整数 j⁴ 处取样的惰性素数加权和的单边不等式；只要它对足够多模数成立，临界线外就无零点。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">惰性素数<span class="en">inert prime</span></p>
+        <p class="gloss-def">在某个二次扩域中保持惰性（不分裂、不分歧）的素数，因而携带该二次域的算术信息。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">Mellin 变换 / 梅林变换<span class="en">Mellin transform</span></p>
+        <p class="gloss-def">把函数与其缩放行为联系起来的积分变换；ζ 的零点在其中对应极点，是「零点位置 → 极点存否」的翻译桥梁。</p>
+      </div>
+      <div class="gloss-group">
+        <p class="gloss-term">大筛法<span class="en">large sieve</span></p>
+        <p class="gloss-def">估计「例外素数占比很小」的筛法工具，用于从「几乎全部素数都好」里挑出干净个体。</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>五、证明链里的术语（方向 C / D 核心）</h2>
       <div class="gloss-group">
         <p class="gloss-term">theta 提升<span class="en">theta lift</span></p>
         <p class="gloss-def">函数域上的 Stepanov 论证用「重数」，整数上没有重数这个东西；于是改用<b>一串 theta 提升</b>充当重数的替身，链长取 √X。</p>
@@ -124,7 +149,7 @@
     </section>
 
     <section>
-      <h2>五、旁支（与本站核心无关，仅供对照）</h2>
+      <h2>六、旁支（与本站核心无关，仅供对照）</h2>
       <div class="gloss-group">
         <p class="gloss-term">千禧年数学难题<span class="en">Millennium Prize Problems</span></p>
         <p class="gloss-def">克雷数学研究所 2000 年公布的七道题，每题 100 万美元。RH 是其一。</p>
@@ -142,7 +167,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 名词解释</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 <a href="changelog.html">v16</a> · 2026-12-05 <a class="review-link" href="https://nf1eejaa0p.feishu.cn/base/VGs5b9LxwawtA5spGrGckyqknph" target="_blank" rel="noopener" title="待审队列（飞书）">待审</a></p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 <a href="changelog.html">v17</a> · 2026-12-05 <a class="review-link" href="https://nf1eejaa0p.feishu.cn/base/VGs5b9LxwawtA5spGrGckyqknph" target="_blank" rel="noopener" title="待审队列（飞书）">待审</a></p>
   </footer>
 </body>
 </html>
