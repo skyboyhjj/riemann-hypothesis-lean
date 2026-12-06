@@ -42,8 +42,13 @@
       </blockquote>
       <div class="timeline">
         <div class="timeline-item">
+          <div class="timeline-date">2026-12-06</div>
+          <h4>Google DeepMind 开源「Formal Papers」：近 2.8 万篇论文的 AI 生成 Lean 4 形式化<span class="tag-new">新</span></h4>
+          <p>谷歌 DeepMind 于 12-04 创建 <a href="https://github.com/google-deepmind/formal-papers">google-deepmind/formal-papers</a>（Apache-2.0，最新 commit <code>91adefe6</code>，12-05），以 42 个 <code>formal-papers-*</code> 分片仓库收录 AI 自主生成、经 Lean 4 内核检查（无 <code>sorry</code>）的数学 / 计算机论文形式化，共享库 PaperLib 建于 Mathlib / TauCeti / cslib 之上；README 明示「Expect Mistakes」，并引入以私有 axiom 支撑的 <code>@[megatheorem]</code> 机制（「论文总数未列于 README，近 2.8 万为第三方计数，未独立逐仓核实」）。<a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_DeepMind_FormalPapers_近3万篇论文Lean4形式化_核实.md" target="_blank">读解</a></p>
+        </div>
+        <div class="timeline-item">
           <div class="timeline-date">2026-12-04</div>
-          <h4>预印本用「误导性 Goldbach 表述」检验 Lean 4 机器认证边界<span class="tag-new">新</span></h4>
+          <h4>预印本用「误导性 Goldbach 表述」检验 Lean 4 机器认证边界</h4>
           <p>Miltiadis Karazoupis 在 <a href="https://www.preprints.org/manuscript/202612.0461">Preprints.org</a>（12-04 发布，提交 12-01）用「截断残差替代精确相等」构造误导性偶 Goldbach 表述，固定素数对 (3,3) 使其对任意偶目标成立；Lean 4.36.0 六个内核检查全部通过，但独立精确整数审计在 999,998 目标中发现 999,997 个假阳性见证，隔离出「规范缺陷兼容形式化认证」的边界问题（非同行评审，数字论文自报）。</p>
         </div>
         <div class="timeline-item">
@@ -195,7 +200,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 最新动态</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2026-12-05 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2026-12-06 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
   </footer>
 </body>
 </html>
