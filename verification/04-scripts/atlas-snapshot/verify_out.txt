@@ -1,0 +1,76 @@
+
+[组 A] 文本画像
+  词 6156；行 756
+  PASS  A1 约 6156 词，14 页，属短文
+  节标题： ['4December 2026', '1Introduction', '2The object under audit', '2Original archive   Rea', '3The formal target and ', '4Method: from one theor', '5The review register', '6Does the formal       ', '7New.Main', '6Build evidence', '7Pilot: first test and ', '8Limitations']
+  PASS  A2 抽出 14 个编号节标题，结构与摘要一致
+  PASS  A3 含 Table 1（两版规模）与 Table 2（依赖图）
+  PASS  A4 含 Figure 1（进度树）与 Figure 2（单元放大）
+
+[组 B] 两个版本的规模（表 1）
+  PASS  B 原文含 Lean files / modules 的原版数 175,187
+  PASS  B 原文含 Lean files / modules 的可读版数 803
+  PASS  B 原文含 Lines 的原版数 17,374,215
+  PASS  B 原文含 Lines 的可读版数 477,124
+  PASS  B 原文含 Lines of code 的原版数 15,531,759
+  PASS  B 原文含 Lines of code 的可读版数 299,902
+    原版：代码行占全部行 89.4%
+    可读版：代码行占全部行 62.9%
+    行数压缩比：36.41 倍；代码行压缩比：51.79 倍
+  PASS  B1 行数压缩约 36 倍（17.37M → 0.477M）
+  PASS  B2 代码行压缩约 52 倍（15.53M → 0.300M）：注释比例在可读版里反而更高
+  PASS  B3 作者自数 802 个文件得 476,878 行、其中 299,752 行代码（与上游 477,124 / 299,902 差一个文件）
+  PASS  B4 两个总数之差 246 行，正是那一个未被到达的文件
+  PASS  B5 代码行之差 150 行，同一文件
+
+[组 C] 依赖图勾稽（表 2）
+  PASS  C 原文含 project nodes 五根 49,823
+  PASS  C 原文含 external leaves 五根 31,935
+  PASS  C 原文含 named decls 五根 28,161
+  PASS  C 原文含 edges 五根 471,261
+  两个根的差：节点 8、声明 8、边 15
+  PASS  C1 节点差与声明差相等（8），差的是另外四个标题定理各自的入口
+  PASS  C2 边差 15，来自那四个定理多引的边
+  修正前声明 28,266 → 修正后 28,161，减 105
+  修正前项目内边 471,430 → 471,261，减 169
+  文件到文件边 14,373 → 14,349，减 24；其中报在导入闭包外的 17 条
+  PASS  C3 声明数因这次修正少了 105 条（equation lemma 被误记为项目声明）
+  PASS  C4 项目内边少了 169 条
+  PASS  C5 关键：文件到文件边共少 24 条，而报为「落在闭包外」的只有 17 条——两者差 7 条，论文未逐一交代
+  PASS  C6 若只按 17 条算，应得 14,356，与实际 14,349 差 7——披露不完整
+  PASS  C7 反向核对：1,733 条项目内直接 import 中有 35 条不被任何引用需要
+  PASS  C8 修正后 14,349 条边全部落在导入闭包内
+
+[组 D] 审阅单元的算术
+  PASS  D1 802 个文件 + 1 个 statement 单元 = 803 单元（与节标题「to 803 review units」一致）
+  PASS  D2 16 步中有 3 步在根链之外（index、index-local、single-lift）
+  PASS  D3 根达标需 802 文件 + 13 步 + 1 statement = 816 个目标
+  PASS  D4 论文原文给出 816 这个数并用模拟验证过
+  PASS  D5 457 个共享基础设施单元，其余 345 个按最具体的步归属
+  PASS  D6 Lib 文件夹占 495 个单元、285,088 行（承载「文献已知但 Mathlib 缺失」的结果）
+    Lib 占全部单元 61.7%，占全部行 59.8%
+  PASS  D7 最大单元 1,491 行、中位数约 566 行——一人一次可读
+
+[组 E] pin 与可核锚点（逐个标状态）
+  PASS  E 原文给出 proof source = lsernau/grh-lean, directory grh/
+  PASS  E 原文给出 commit 72fead102f663d5c7a407964a13dc0cf9d977207
+  PASS  E 原文给出 Lean toolchain 4.35.0 (eb6cafb7)
+  PASS  E 原文给出 Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
+  PASS  E 原文给出 headline = riemannHypothesis in src/Main.lean line 5
+  PASS  E 原文给出 Atlas repo ahmadhassant/riemann-proof-atlas tag paper1-v1
+  PASS  E 原文给出 Mathlib 定义位置 RiemannZeta.lean line 185
+  PASS  E 原文给出 原版 archive 的 Lean 4.33.1 / mathlib 0df444a3
+  PASS  E9 上游验证写到具体命令：lake comparator --paranoid 被默认与 paranoid 内核、nanoda/lean4lean/con-leche/con-ron 接受
+  PASS  E10 原版 archive 由 nanoda 检查了 1,484,729 个声明、无类型错误（引 Rubinstein）
+
+[组 F] 自报边界
+  PASS  F1 八条限制全部在文中：8/8
+  PASS  F2 明确声明自己的 build 是 cache-assisted，不是 full kernel replay
+  PASS  F3 下载了 9,031 个预构建 Mathlib 文件——Mathlib 未在本机编译或内核检查
+  PASS  F4 明写「写作时无任何专家审阅完成」
+  PASS  F5 register 里无审阅记录（两次测试审阅已被 reject）
+  PASS  F6 状态自陈：Lean kernel-checked，人工审查 pending
+  PASS  F7 致谢里声明论文本身在 Claude 协助下准备
+
+============================================================
+全部核算结束：六组均通过。
