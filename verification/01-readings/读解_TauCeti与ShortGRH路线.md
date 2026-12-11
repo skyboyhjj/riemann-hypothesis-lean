@@ -9,6 +9,8 @@
 > **跟踪记录（2026-12-08 实测复核）**：`GRH-targets.md` 743,284 字节，`[x]`=0 / `[ ]`=3,033、area 116（较 12-07 的 3,031/116 微扩 +2，完成数仍 0）；`PROGRESS.md` 由 7 段增至 11 段（新增 12-06→12-07 共 4 段）；`STATUS.md` `state:complete` 仍 0，`to_sha`=faebe01（12-07）；main commit e3d2722（12-08 00:43Z）。关键推进：**单边路线「终点」接通**——条件于主不等式（TauCeti#49675），已形式化证出 signed prime remainder 单边界 `y^{−1/2+ε}` → Dirichlet L-函数在 `Re s>1/2` 右无零点 → Dirichlet GRH（覆盖 §6.2–6.3、§6.4(a)），但主不等式 §6.1 本身未证、仍压 Theorems A–C；其余三段在整表示（Hall↔Harish-Chandra 诱导、Casselman 比较、Schur 正交性、Capelli 恒等式）与 CM lattice（坐标展开 `y=z+O(z²)`）支线推进。判读：完成数仍 0，属「地基在推」非「完成数动」，不触发归档。
 >
 > **跟踪记录（2026-12-09 实测复核）**：`GRH-targets.md` 900,907 字节，`[x]`=0 / `[ ]`=3,546、area 126（较 12-08 的 3,033/116 暴增 +513/+10，为 11-30 后单日最大扩张，清单回推至 3546/126，逼近最初 3799/131，仍处「外扩生成」而非「收敛」）；`PROGRESS.md` 由 11 段增至 12 段（新增 12-07→12-07 一段：光滑态射 étale 坐标 §4.4(a)、CM lattice Galois 自同构作用于 Weierstrass 坐标 §5.2(a)、有限域 `β_η` 提升 §5.2(d)）；`STATUS.md` `state:complete` 仍 0，`to_sha`=f98bd9c（12-07）；main commit 5c0df3e（12-09 01:29Z）。判读：完成数仍 0，不触发归档。
+>
+> **跟踪记录（2026-12-11 实测复核）**：`GRH-targets.md` 895,651 字节，`[x]`=0 / `[ ]`=3,537、area 126（较 12-10 的 3,562/126 微缩 −25，连续两日从 +513 回落到温和外扩/微缩，波动趋稳）；`PROGRESS.md` 由 14 段增至 18 段（新增 12-08→12-10 共 4 段，核心在 CM lattice 的 Chowla–Selberg 线：坐标 `x` 是 `y` 的积分级数 §3.2(b)、Chowla–Selberg 公式 class-mean 形式 §5.4、共轭 CM lattice `C^σ` 存在并完成 §5.2、酉群 Mahler 判据、单边 bound 半平面估计 §7.4(d)）；`STATUS.md` `state:complete` 仍 0，`to_sha`=4b0afec（12-10）；main commit ded866e（12-10 23:48Z）。判读：完成数仍 0，不触发归档。
 
 ---
 
