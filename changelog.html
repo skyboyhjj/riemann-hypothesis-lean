@@ -34,7 +34,7 @@
     <section>
       <h2>当前数据版本</h2>
       <div class="stat-grid">
-        <div class="stat-card"><div class="stat-value">v22</div><div class="stat-label">数据版本</div></div>
+        <div class="stat-card"><div class="stat-value">v23</div><div class="stat-label">数据版本</div></div>
         <div class="stat-card"><div class="stat-value">2026-12-13</div><div class="stat-label">最近修订</div></div>
         <div class="stat-card"><div class="stat-value">全文口径</div><div class="stat-label">读文件范围</div></div>
       </div>
@@ -46,6 +46,18 @@
 
     <section>
       <h2>修订台账</h2>
+
+      <h3>第二十五轮 · 对比读解页五处修正（2026-12-13）</h3>
+      <p style="font-size:13px;color:var(--ink-soft)">证据：第三方核验「读解_对比读解页_四线对照核验.md」· PR 数 GitHub API 实测 18,391 / merged 13,707</p>
+      <table>
+        <tr><th>页面</th><th>改动</th><th>说明</th></tr>
+        <tr><td>对比读解</td><td>「~1 万 PR」→「1.8 万 PR，已合并 1.37 万」</td><td>原值低估近半</td></tr>
+        <tr><td>对比读解</td><td>「经第三方复核」→ 逐项列出核心数字复现 + 五处修正</td><td>背书边界说清</td></tr>
+        <tr><td>对比读解</td><td>刷新阈值去掉「目标数变动 ≥ 50」</td><td>该阈值形同虚设，只留 [x]&gt;0 / 新增段 / 新增 area</td></tr>
+        <tr><td>对比读解</td><td>「做法→对象」表加「两账接口」说明</td><td>点明最有信息量处</td></tr>
+        <tr><td>对比读解</td><td>可视化页链接补绝对地址</td><td>防从别处打开走失</td></tr>
+        <tr><td>全站</td><td>footer 数据版本 → v23 · 2026-12-13</td><td>版本统一</td></tr>
+      </table>
 
       <h3>第二十四轮 · 新增 ShortGRH 调研报告可视化版（2026-12-13）</h3>
       <p style="font-size:13px;color:var(--ink-soft)">证据：<code>tauceti-shortgrh-report/tauceti-shortgrh-report.html</code>（自包含 HTML + ECharts 图，数据同第二十三轮，未变）</p>
@@ -295,7 +307,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 修订记录</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v22 · 2026-12-13</p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v23 · 2026-12-13</p>
   </footer>
 </body>
 </html>

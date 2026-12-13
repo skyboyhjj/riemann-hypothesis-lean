@@ -45,7 +45,7 @@
       <table>
         <tr><th>路线</th><th>做什么</th><th>代表</th><th>解决</th></tr>
         <tr><td><b>验证</b></td><td>独立复现「所证即 RH」</td><td>本仓库（grh-lean 三内核 / 双机交叉）</td><td>「能不能信」</td></tr>
-        <tr><td><b>清理</b></td><td>把代码改成可读、可维护</td><td>leanprover-community/riemann-hypothesis（~1 万 PR）</td><td>「人能读」</td></tr>
+        <tr><td><b>清理</b></td><td>把代码改成可读、可维护</td><td>leanprover-community/riemann-hypothesis（1.8 万 PR，已合并 1.37 万）</td><td>「人能读」</td></tr>
         <tr><td><b>重做</b></td><td>不碰原代码，从数学步骤重形式化</td><td>TauCeti / ShortGRH（3,923 目标 / 0 完成，12-13）</td><td>「思想能传」</td></tr>
         <tr><td><b>拼接</b></td><td>已证定理 + 已有代码组装新结论</td><td>AxiomMath/erh-totally-real（条件于 3 条公理）</td><td>「版图能扩」</td></tr>
       </table>
@@ -53,7 +53,7 @@
 
     <section>
       <h2>二、「做法」换成了「对象」</h2>
-      <p class="cmp-note">重做路线写 roadmap 时，把 grh-lean 的目录名（说的是<b>做法</b>）重新组织到了数学对象的坐标系里。</p>
+      <p class="cmp-note">重做路线写 roadmap 时，把 grh-lean 的目录名（说的是<b>做法</b>）重新组织到了数学对象的坐标系里。这张映射表是「机读账（Lean 源码按实现手段）」与「人读账（roadmap 按数学对象）」两账接口最具体的形态。</p>
       <table>
         <tr><th>grh-lean 目录（做法）</th><th>roadmap 主题（对象）</th></tr>
         <tr><td><code>Spanning</code>（张成）</td><td><code>CompositeThetaLiftsAndShortForms</code>（复合 theta lift 与短形式）</td></tr>
@@ -87,7 +87,7 @@
 
     <section>
       <h2>五、跟踪</h2>
-      <p class="cmp-note">本页对照的基础数据来自 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_TauCeti与ShortGRH路线.md" target="_blank">读解_TauCeti与ShortGRH路线</a> 与 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_TauCeti与ShortGRH路线_调研报告.md" target="_blank">读解_TauCeti与ShortGRH路线_调研报告</a>（2026-12-13，经第三方复核）。ShortGRH 进展按「实质变化才更新」：<code>[x]</code> 首次 &gt; 0、新增 PROGRESS 段、或目标数/area 单日变动 ≥ 50 时刷新本页；否则只记录不刷新。调研报告的可视化版（含目标数伸缩 / PROGRESS 段数两张图）见 <a href="tauceti-shortgrh-report/tauceti-shortgrh-report.html">tauceti-shortgrh-report.html</a>。</p>
+      <p class="cmp-note">本页对照的基础数据来自 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_TauCeti与ShortGRH路线.md" target="_blank">读解_TauCeti与ShortGRH路线</a> 与 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_TauCeti与ShortGRH路线_调研报告.md" target="_blank">读解_TauCeti与ShortGRH路线_调研报告</a>（2026-12-13）。该报告经第三方数字复现：核心指标 3,923 / 0 / 133 / 22 精确复现，并据复核修正状态枚举 complete→done、依赖图降 ◐半严格等五处。ShortGRH 进展按「实质变化才更新」：<code>[x]</code> 首次 &gt; 0、新增 PROGRESS 段、或新增 area 时刷新本页；否则只记录不刷新。调研报告的可视化版（含目标数伸缩 / PROGRESS 段数两张图）见 <a href="https://skyboyhjj.github.io/riemann-hypothesis-lean/tauceti-shortgrh-report/tauceti-shortgrh-report.html" target="_blank">tauceti-shortgrh-report.html</a>。</p>
     </section>
   </main>
 
@@ -95,7 +95,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 对比读解</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 <a href="changelog.html">v22</a> · 2026-12-13</p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 <a href="changelog.html">v23</a> · 2026-12-13</p>
   </footer>
 </body>
 </html>
