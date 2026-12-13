@@ -11,6 +11,10 @@
 > **跟踪记录（2026-12-09 实测复核）**：`GRH-targets.md` 900,907 字节，`[x]`=0 / `[ ]`=3,546、area 126（较 12-08 的 3,033/116 暴增 +513/+10，为 11-30 后单日最大扩张，清单回推至 3546/126，逼近最初 3799/131，仍处「外扩生成」而非「收敛」）；`PROGRESS.md` 由 11 段增至 12 段（新增 12-07→12-07 一段：光滑态射 étale 坐标 §4.4(a)、CM lattice Galois 自同构作用于 Weierstrass 坐标 §5.2(a)、有限域 `β_η` 提升 §5.2(d)）；`STATUS.md` `state:complete` 仍 0，`to_sha`=f98bd9c（12-07）；main commit 5c0df3e（12-09 01:29Z）。判读：完成数仍 0，不触发归档。
 >
 > **跟踪记录（2026-12-11 实测复核）**：`GRH-targets.md` 895,651 字节，`[x]`=0 / `[ ]`=3,537、area 126（较 12-10 的 3,562/126 微缩 −25，连续两日从 +513 回落到温和外扩/微缩，波动趋稳）；`PROGRESS.md` 由 14 段增至 18 段（新增 12-08→12-10 共 4 段，核心在 CM lattice 的 Chowla–Selberg 线：坐标 `x` 是 `y` 的积分级数 §3.2(b)、Chowla–Selberg 公式 class-mean 形式 §5.4、共轭 CM lattice `C^σ` 存在并完成 §5.2、酉群 Mahler 判据、单边 bound 半平面估计 §7.4(d)）；`STATUS.md` `state:complete` 仍 0，`to_sha`=4b0afec（12-10）；main commit ded866e（12-10 23:48Z）。判读：完成数仍 0，不触发归档。
+>
+> **跟踪记录（2026-12-12 实测复核）**：`GRH-targets.md` 989,150 字节，`[x]`=0 / `[ ]`=3,775、area 128（较 12-11 的 3,537/126 增 +238/+2，回涨并略超 3799/131 初始基准，umbrellas 同步所致）；`PROGRESS.md` 由 18 段增至 20 段（新增 12-10→12-11 两段：abelian-schemes Layer 4 Lie charts/theta 结构刚性、酉群 theta lift 收敛并完成 Weil §6.4、Chowla–Selberg 共轭 §5.5）；`to_sha`=53445a2；main commit d39b787。判读：完成数仍 0，不触发归档。
+>
+> **跟踪记录（2026-12-13 实测复核）**：`GRH-targets.md` 1,034,606 字节，`[x]`=0 / `[ ]`=3,923、area 133（较 12-12 的 3,775/128 增 +148/+5，突破初始基准）；`PROGRESS.md` 由 20 段增至 22 段（新增 U(1) base change §7.3、CM lattice 形式群定义在整数上 §3.2(c)）；`STATUS.md` `state:done`=1（SiegelWeilAndRallisFormulasOnUnitaryGroups 的 Layer 2，层级完成、非目标完成）；`to_sha`=8453fb1；main commit ecd3869。判读：完成数仍 0；经第三方复核修正 state 枚举 complete→done。
 
 ---
 
