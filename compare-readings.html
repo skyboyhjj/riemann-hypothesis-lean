@@ -46,7 +46,7 @@
         <tr><th>路线</th><th>做什么</th><th>代表</th><th>解决</th></tr>
         <tr><td><b>验证</b></td><td>独立复现「所证即 RH」</td><td>本仓库（grh-lean 三内核 / 双机交叉）</td><td>「能不能信」</td></tr>
         <tr><td><b>清理</b></td><td>把代码改成可读、可维护</td><td>leanprover-community/riemann-hypothesis（~1 万 PR）</td><td>「人能读」</td></tr>
-        <tr><td><b>重做</b></td><td>不碰原代码，从数学步骤重形式化</td><td>TauCeti / ShortGRH（3,799 目标 / 0 完成）</td><td>「思想能传」</td></tr>
+        <tr><td><b>重做</b></td><td>不碰原代码，从数学步骤重形式化</td><td>TauCeti / ShortGRH（3,923 目标 / 0 完成，12-13）</td><td>「思想能传」</td></tr>
         <tr><td><b>拼接</b></td><td>已证定理 + 已有代码组装新结论</td><td>AxiomMath/erh-totally-real（条件于 3 条公理）</td><td>「版图能扩」</td></tr>
       </table>
     </section>
@@ -66,30 +66,28 @@
     </section>
 
     <section>
-      <h2>三、重做路线的推进：六条新定理（2026-11-27 → 11-29）</h2>
-      <p class="cmp-note">TauCeti ShortGRH 的第二份进度报告落了几条硬定理。把它们对照到 grh-lean 的结构，能看到重做是<b>自下而上</b>——先把「对象」的地基夯实。</p>
+      <h2>三、重做路线的推进：两周里程碑（12-08 → 12-13）</h2>
+      <p class="cmp-note">12-08 起，重做路线在五条支线上陆续落地硬结论。把它们对照到 grh-lean 的结构，能看到重做是<b>自下而上</b>——先把「对象」的地基夯实。</p>
       <table>
-        <tr><th>新定理</th><th>数学对象</th><th>roadmap 主题</th><th>grh-lean 对应</th><th>层级</th></tr>
-        <tr><td><code>Fock.pairWeil</code></td><td>矩阵 Fock 空间对偶对作用</td><td>HolomorphicDiscreteSeriesOfUnitaryGroups</td><td>OneLift（W→V 提升）</td><td>振荡表示地基</td></tr>
-        <tr><td><code>Fock.lintegral_enorm_pow…</code></td><td>齐次多项式向量高斯矩</td><td>同上</td><td>UpperBound</td><td>解析控制地基</td></tr>
-        <tr><td><code>Fock.norm_toLp_pow…</code></td><td>矩阵系数衰减</td><td>同上</td><td>UpperBound</td><td>解析控制地基</td></tr>
-        <tr><td><code>AppellHumbertData.eq_exp_of_ne_zero</code></td><td>theta 函数非零刻画</td><td>AbelianSchemesWithThetaStructures</td><td>OneLift / AppellHumbert</td><td>theta 结构地基</td></tr>
-        <tr><td><code>AbelianScheme.appTop_eq…</code></td><td>阿贝尔概形基变换正则函数沿纤维常值</td><td>同上</td><td>—</td><td>几何地基</td></tr>
-        <tr><td><code>Matrix.IsGramSection.lintegral_eq…</code></td><td>Hermitian 对合极式公式</td><td>DeterminantsOfThetaLiftChains</td><td>Determinant</td><td>测度比较地基</td></tr>
+        <tr><th>日期</th><th>里程碑</th><th>roadmap 主题</th><th>性质</th></tr>
+        <tr><td>12-08</td><td>单边路线「终点」接通（条件于主不等式 #49675）</td><td>OneSidedPrimeSumBounds</td><td>终点推论链闭合</td></tr>
+        <tr><td>12-10</td><td>循环 Hasse 范数定理</td><td>Idelic（类域论）</td><td>类域论</td></tr>
+        <tr><td>12-11</td><td>Chowla–Selberg 公式 class-mean 形式</td><td>CM lattice</td><td>解析数论</td></tr>
+        <tr><td>12-12</td><td>酉群 theta lift 收敛（Weil §6.4 完成）</td><td>Weil representations</td><td>自守形式</td></tr>
+        <tr><td>12-13</td><td>CM lattice 形式群定义在整数上</td><td>CM lattice</td><td>几何</td></tr>
       </table>
-      <p class="cmp-note">六条里五条是 theta 提升 / theta 结构的<b>原料</b>（Fock 空间、theta 函数、阿贝尔概形），一条（极式公式）触到「测度比较」。每一处都带明确边界——<code>pairWeil</code> 文件头明写「no infinitesimal action or assertion about harmonic vectors is made here」。</p>
+      <p class="cmp-note">五条支线在推进，但 PROGRESS 每段结尾都写同一句 <code>“None of it proves the main inequality.”</code>——离核心的「主不等式」仍有距离。</p>
     </section>
 
     <section>
-      <h2>四、评估：离协体积界还有多远</h2>
-      <p class="cmp-note">重做路线自己划了边界。第二份进度报告的原话：</p>
-      <blockquote>These are ingredients for theta lifts, not yet the adelic theta kernels or the seesaw identity. The covolume bounds needed for the GRH argument remain open.</blockquote>
-      <p class="cmp-note">对照我们读过的 grh-lean 收口处：协体积界正是 <code>New/Reduction/Lattices/TwistedLattice.lean</code> 的 <code>covolume_add_index_nonneg</code>——「非零 Gram 行列式 + 乘积公式」那一层。重做路线目前还在铺它<b>下面</b>的 theta 函数与 Fock 空间地基，还没摸到行列式夹逼这个收口。结论：<b>目标完成仍 0 / 3,799，但地基在一条一条地夯实；「填不出来的地方，就是没理解的地方」。</b></p>
+      <h2>四、评估：离主不等式还有多远</h2>
+      <p class="cmp-note">12-08 的「终点接通」是条件于主不等式（TauCeti#49675）：单边 bound → Dirichlet L-函数右半平面无零点 → Dirichlet GRH 这条推论链已全部接好，<b>只差主不等式 §6.1 这一环</b>。而主不等式仍压在 <b>Theorems A–C</b> 之上——对应 grh-lean 的 <code>New/Reduction/Lattices/TwistedLattice.lean</code> 协体积界（<code>covolume_add_index_nonneg</code>，非零 Gram 行列式 + 乘积公式）那一层。</p>
+      <p class="cmp-note">结论：<b>目标完成仍 0 / 3,923，但地基在一条一条地夯实；「填不出来的地方，就是没理解的地方」。</b></p>
     </section>
 
     <section>
       <h2>五、跟踪</h2>
-      <p class="cmp-note">本页对照的基础数据来自 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_TauCeti与ShortGRH路线.md" target="_blank">读解_TauCeti与ShortGRH路线</a>（锁定抓取 2026-11-29 21:40）。ShortGRH 目标完成数由「TauCeti ShortGRH 进展跟踪」自动化任务每日 09:30 核对（<code>GRH-targets.md</code> 的 <code>[x]</code> 计数），有首次完成时更新此页。</p>
+      <p class="cmp-note">本页对照的基础数据来自 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_TauCeti与ShortGRH路线.md" target="_blank">读解_TauCeti与ShortGRH路线</a> 与 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_TauCeti与ShortGRH路线_调研报告.md" target="_blank">读解_TauCeti与ShortGRH路线_调研报告</a>（2026-12-13，经第三方复核）。ShortGRH 进展按「实质变化才更新」：<code>[x]</code> 首次 &gt; 0、新增 PROGRESS 段、或目标数/area 单日变动 ≥ 50 时刷新本页；否则只记录不刷新。</p>
     </section>
   </main>
 
@@ -97,7 +95,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 对比读解</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 <a href="changelog.html">v19</a> · 2026-12-11</p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 <a href="changelog.html">v21</a> · 2026-12-13</p>
   </footer>
 </body>
 </html>
