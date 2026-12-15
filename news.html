@@ -42,8 +42,13 @@
       </blockquote>
       <div class="timeline">
         <div class="timeline-item">
+          <div class="timeline-date">2026-12-14</div>
+          <h4>Sutherland 独立核验：Alpöge 12-07 全部 41 条数论声明通过 Lean 检查<span class="tag-new">新</span></h4>
+          <p>MIT 数学家 Andrew Sutherland 于 12-14（16:28 UTC）完成对 Alpöge 12-07 发布的 41 条数论声明（<code>statements_only.tar.gz</code>，sha256 <code>8320c39d…</code>）的独立核验：12-12 收到的 15 个 Lean 项目共 <strong>100,327 模块、14,577,554 行</strong>（在 Mathlib 之上），<strong>41/41 全部通过、无一失败</strong>，每条仅依赖 Lean 三条标准公理（<code>propext</code>/<code>Classical.choice</code>/<code>Quot.sound</code>）、内核接受。本站实测坐实：声明包 41 个 <code>.lean</code> 文件、完整 sha256 <code>8320c39d8c43ba74d…</code>，声明文件为 <code>sorry</code> 占位（证明在 15 项目里），ERH（第 20 条）与 abc（第 1 条）声明语义为标准形式。边界（Sutherland 自述）：核验的是「Lean 接受这些证明」，<strong>陈述语义是否正确另说</strong>；部分检查器触到自身限制但未拒绝。核验页见 <a href="https://math.mit.edu/~drew/alpoge-anon-claude/">math.mit.edu/~drew/alpoge-anon-claude</a>。</p>
+        </div>
+        <div class="timeline-item">
           <div class="timeline-date">2026-12-12</div>
-          <h4>OpenAI 发布扩展黎曼假设（ERH）Lean 4 证明，第三方独立核验全过<span class="tag-new">新</span></h4>
+          <h4>OpenAI 发布扩展黎曼假设（ERH）Lean 4 证明，第三方独立核验全过</h4>
           <p>OpenAI 于 12-12 在 <a href="https://github.com/openai/math">openai/math</a>（family 384，commit <code>0a7d702</code>）发布 145 页手稿《The extended Riemann hypothesis for Dedekind zeta functions》及 Lean 4 形式化，同批含 abc 猜想（<code>ClassicalABC</code>/<code>EffectiveABC</code>/<code>SharpHigherABC</code> 等数百结果）；Lean 目录 211,642 个 <code>.lean</code> 文件（4.3G）。数学家 Michael Rubinstein 当日对 ERH 部分独立核验（下述数字均据 <a href="https://mrubinst.github.io/openai-erh-lean-check/">Rubinstein 独立核验页</a>）：1083 模块（约 20 万行，仅 import Mathlib/Lean）编译 0 错误、<code>#print axioms</code> 五定理（<code>riemannHypothesis</code> / <code>generalized_riemann_hypothesis</code> / <code>extended_riemann_hypothesis</code> / <code>exists_heckeLFunction</code> / <code>exists_artinLFunction</code>）仅 <code>propext</code>/<code>Classical.choice</code>/<code>Quot.sound</code>、内核重放 1083/1083、comparator 两 challenge「Your solution is okay!」、nanoda/con-ron/con-leche/Lean 内核/paranoid（<code>leanchecker-paranoid</code>，内核重放的偏执构建）五检查器 + lean4lean（重放 820,536 声明）全过。坐实「ERH 在 Lean 中由三标准公理得证」（条件于 Lean 内核 soundness + Mathlib 定义名副其实）；<strong>abc 及其余结果不在核验范围</strong>。本站仅记录、不背书。</p>
         </div>
         <div class="timeline-item">
@@ -210,7 +215,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 最新动态</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2026-12-13 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2026-12-15 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
   </footer>
 </body>
 </html>
