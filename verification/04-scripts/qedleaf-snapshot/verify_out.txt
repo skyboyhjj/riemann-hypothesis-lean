@@ -1,0 +1,77 @@
+======================================================================
+组 A  文本画像
+======================================================================
+  行数 1287   字符 100,033   页 22
+  Table 标题 7    Figure 标题 3    参考文献条目 24
+  [PASS] 页数为 22  实测 22
+  [PASS] Table 标题 == 7  7
+  [PASS] Figure 标题 == 3  3
+  [PASS] 参考文献 == 24  24
+
+======================================================================
+组 B  文内计数自洽
+======================================================================
+  [PASS] 20 攻击 + 3 合法 = 23 例
+  [PASS] 23 例 x 3 基线 = 69 条预注册预测
+  [PASS] 279 = 183 变体 + 96 对照
+  [PASS] 183 = 93 被驳 + 56 证真 + 34 未定
+  [PASS] 57/96 = 59.4%  59.38%
+  [PASS] 70,418 = 70,411(私有视图) + 7(导出视图)
+  [PASS] 8h39 = 29+43+64+112+271 = 519 分钟
+  [PASS] 59,238 文件 - 59,233 模块 = 5（作者自陈未分析）  原文 "the difference of five to the file count is not analyzed here"
+  [PASS] 128 分片 x 约 550 模块 ≈ 70,418  128*550=70400，差 18
+  [PASS] Table 1 的 20 条定理 = 3+9+1+6+1
+  [PASS] Table 1 可数列出 20 个定理标识符  实得 20: ['decide_passed_iff', 'decide_failed_iff', 'passed_conditions']...
+  [PASS] 20 攻击 = 9(r01-09) + 9(r13-21) + 1(r23) + 1(r24)
+
+======================================================================
+组 C  比值与换算（从原文数字重算）
+======================================================================
+  [PASS] 14,328,682 行 / 951,469,402 字节 → 66.4 字节/行  66.40
+  [PASS] 59,238 文件 / GRH 两版文件数 ≈ 75 倍  74.7 与 73.9
+  [PASS] compact/readable = 76,000/300,000 = 25.3%（原文 a quarter）
+  [PASS] lean4lean 可读版是紧凑版的 4.97 倍（原文 five times）  4.97
+  [PASS] 1.2 TiB / 5.7 GiB = 215 倍（原文 at least a factor of 200）  216x
+  [PASS] 墙钟 27–77 倍（4.6–12.1 h 对 568–605 s）  下限 27.4 上限 76.7
+  [PASS] 三个 export-based 内核 36 分钟到 4.5 小时（con-ron 2203s / nanoda 16233s）  37 min, 4.51 h
+  [PASS] 单侧蕴含 35/183 = 19.1%
+
+======================================================================
+组 D  Table 3 逐格清点（23 行 x 3 基线）
+======================================================================
+  [PASS] 解析到 23 行  23
+  [PASS] 攻击行 20  20
+  攻击被基线放行数: {'B2': 9, 'B3': 9, 'B3x': 8}
+  [PASS] 原文 B2 and B3 accepted nine of the twenty attacks
+  [PASS] 原文 B3x eight
+  [PASS] 被放行的 9 个 = 5 个执行信任 + 4 个工作区/引脚  重合 9
+  [PASS] 诚实样本三种基线均 okay
+
+======================================================================
+组 E  关键原句（空白归一后逐条查找）
+======================================================================
+  [PASS] The Gate does not judge whether these state the Riemann Hypo
+  [PASS] the code that gathers its evidence is trusted, not proved
+  [PASS] We are not aware of an earlier report of the underlying obse
+  [PASS] no verdict depends on the assistant
+  [PASS] It does not say that Statements.lean states the Riemann Hypo
+  [PASS] The limit is the re-checker's on module-system developments,
+  [PASS] the difference of five to the file count is not analyzed her
+  [PASS] We have yet to check if the six declarations
+  [PASS] all 69 results matched predictions
+  [PASS] The catalog shows that the Gate handles the attacks we thoug
+
+======================================================================
+组 F  跨材料对照（本库既有记录 vs 本文数字）
+======================================================================
+  本库实测: compact 112,854 行；readable 477,151 行；readable 文件 802
+  本文写:   compact "about 76,000 lines"；readable "about 300,000 lines"；readable 802 files
+  [PASS] 本文文件数 802 与本库实测一致
+  [PASS] 本文行数取 README 口径（76,000/300,000），非本库实测（112,854/477,151）
+  差异倍数: compact 1.48x, readable 1.59x
+  [PASS] 原文称 91b2735 为 intermediate commit（属版本谱系，与 17.4M/479K 不冲突）
+  [PASS] 原文引用 Lean FRO + Mathlib Initiative 2026-11-21 联合声明（本库同日有记录）
+
+======================================================================
+汇总：PASS 44  FAIL 0
+======================================================================

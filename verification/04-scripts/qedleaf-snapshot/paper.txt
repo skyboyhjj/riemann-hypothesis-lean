@@ -1,0 +1,1266 @@
+                                             Re-checking the Lean Formalization of the Riemann Hypothesis
+                                                        QED_LEAF: a Release Gate for Lean 4
+                                                             with a Proved Decision Policy
+                                                            Vaibhav Bajpai                                       Oliver Rheinbach
+                                              Technische Universität Bergakademie Freiberg          Technische Universität Bergakademie Freiberg
+
+                                                                                       December 2026
+arXiv:2612.17783v1 [cs.LO] 10 Dec 2026
+
+
+
+
+                                                                                           Abstract
+                                                  The Lean 4 kernel checks the proof of a theorem, given definitions and axioms. However, the
+                                              kernel does not ensure that the theorem states what was originally intended, nor does it check further
+                                              verification requirements. Since building a candidate proof may run arbitrary code, a malicious
+                                              candidate can even alter the statement it is checked against. Recently, Lean 4.35.0 added an outer
+                                              validation layer (lake check, lake comparator). We present QED_LEAF, a tool that adds further
+                                              checks on top. It protects the theorem statements, uses fixed tool versions, and allows only approved
+                                              logical axioms as well as approved compiled code. Its Gate exports the specification before running
+                                              any candidate code and re-verifies its build outputs afterwards. A decision function, written in Lean,
+                                              then returns passed, failed or inconclusive; we prove 20 theorems about its decisions. We compared
+                                              the Gate with lake comparator on 23 test cases (20 attacks, three legitimate candidates); all 69
+                                              preregistered predictions held. The Gate rejected or refused every attack and passed all legitimate
+                                              candidates, one after a profile adjustment. In five cases with valid proofs using compiled code the
+                                              release profile forbids, all three comparator modes accepted and the Gate rejected. At larger scale,
+                                              two editions of a Lean formalization of the generalized Riemann Hypothesis for Dirichlet L-functions
+                                              passed in two and four hours on one node. The Lean formalization of the Riemann Hypothesis
+                                              (70,418 modules including its imports) passed in 8 h 39 min, without two checks that do not finish at
+                                              this size (lean4lean and a paranoid replay of all modules). Seven modules were judged only against
+                                              the exported view of their imports, the view the compiler uses. On 279 variants of 24 core-Lean
+                                              theorems, a logic-only equivalence check recognized all 96 rewordings and accepted none of the 93
+                                              Lean-refuted variants. These pilot counts are descriptive.
+
+
+                                         1    Introduction
+                                         A Lean project can build successfully even if a proof is incomplete. For example, an author can write
+                                         sorry in place of a missing proof. A proof can also use an axiom that the project has not approved. It
+                                         can even be a correct proof but of the wrong statement. An AI system that receives a reward whenever
+                                         the project builds receives that reward in all three cases.
+                                             Lean 4.35.0 recently introduced two new Lake commands for checking proofs: lake check and
+                                         lake comparator [2]. The command lake check exports the declarations. Lean’s kernel then checks
+                                         them again. The command also checks that the declarations use only standard axioms. With lake
+                                         comparator, the user can provide the expected theorem statement and specify which axioms are
+                                         allowed. The tool checks the submitted theorem against both requirements [3]. The option --paranoid
+                                         runs additional checkers.
+                                             A project may have further requirements before it releases a proof. For example, a proof may use
+                                         a function that has a separate implementation for execution. The kernel checks the proof using the
+                                         function’s logical definition. The project may also require approval of the implementation that will run.
+                                         With QED_LEAF, the project records these requirements in a release profile. QED_LEAF checks the
+                                         submission against this profile and a protected specification. It reports whether the checks passed,
+                                         failed or were inconclusive, and records the evidence for that decision.
+
+
+
+                                                                                                1
+   QED_LEAF1 allows a project to define a release profile for a Lean development. The profile states
+which theorems and definitions must be protected, which axioms are allowed, and which checkers and
+tool versions are required. The Gate then applies this profile to decide whether its requirements are
+met. For example, a given proof may use approved axioms but still rely on a compiled implementation
+that the profile does not permit. In that case, the Gate does not approve the release.
+   This paper has five main contributions:
+
+    1. Since the Gate’s decision function is written in Lean, we can prove theorems on its behavior; see
+       Section 5.2 for the 20 theorems. The theorems cover the decision function only; the code that
+       gathers its evidence is trusted, not proved.
+
+    2. The Gate always checks the specification, which is protected by its digest, and exports it before
+       running the candidate code. For each target theorem, it records the axioms used by the proof
+       and separately checks which compiled implementations the release profile permits.
+
+    3. We ran the Gate and lake comparator on the same 23 cases: 20 attacks, one honest candidate
+       and two legitimate bv_decide proofs. All 69 preregistered predictions held. The Gate rejected
+       or refused every attack. Two of the three legitimate candidates passed with the supplied profile.
+       The third passed after we raised the export size limit and allowed the axiom introduced by the
+       compiled certificate checker for that theorem. The comparator lets nine attacks through: five
+       that rely on compiled code, which it does not check, and four that tamper with the workspace or
+       the pins, three of which never reach its judgment.
+
+    4. We compared three methods to check whether theorem statements are equivalent. For this, we
+       considered 279 variants of 24 Lean theorems. For 96 of them, we have used modifications keeping
+       the theorems equivalent. Our restricted logic-only check recognized all 96; definitional equality
+       missed 57 of them and exact matching missed all of them. No method accepted any of the 93
+       variants that Lean refuted.
+
+    5. We ran the Gate on two versions of the very recent Lean proof of the generalized Riemann
+       hypothesis (GRH) for Dirichlet L-functions [23]. We also ran it on a Lean proof of the Riemann
+       Hypothesis (RH) with 59,238 Lean files [21]. All three passed the checks required by their release
+       profiles.
+          We examined six modules of the RH proof in more detail. When the kernel could unfold all
+          imported definitions, it reached the 1.2 TiB memory limit on each module. We then let the
+          kernel unfold only the definitions available to the compiler when it built each module. All six
+          checks finished within the memory limit.
+
+
+2        Background and scope
+Logical trust. Lean 4 [1] takes the source code that the user writes and turns it into kernel
+terms, which the Lean kernel then checks. The permitted axioms are usually propext, Quot.sound
+and Classical.choice. The placeholder sorry becomes the axiom sorryAx. Since Lean 4.29, a
+native_decide or bv_decide proof that uses compiled code depends on an extra axiom for that
+declaration. For a declaration d, this axiom is named d._native.native_decide.ax_1_1. The
+trusted part is the compiler. For bv_decide, the LRAT checker is also trusted. A profile must look
+at the real exported dependencies. It must not only look at the name of the tactic. Sometimes
+bv_decide solves a goal only by normalization. In that case, there is no extra axiom. Lean 4.35
+removes Lean.trustCompiler, Lean.reduceBool and Lean.reduceNat [2]. Because of this change,
+whole-environment axiom checks become useful for the first time.
+    1
+        https://github.com/vaibhav-baj/QED_LEAF
+
+
+
+
+                                                      2
+Axiom closures and imported artifacts. In Lean 4.33.1, the function collectAxioms looks only
+at the bodies of declarations in the current module. For imported declarations, it uses axiom lists that
+were computed when the imported module was compiled. These lists are stored in the .olean files.
+Therefore, an axiom closure is only as trustworthy as the build artifacts it reads.
+    To reduce this risk, QED_LEAF compiles all candidate modules itself. It accepts an external
+dependency only if its digest matches the expected digest (see Section 5.5). A match confirms that the
+artifact is the one the project approved. However, it does not prove that the artifact is correct.
+
+Execution trust. The attributes implemented_by and extern and the modifiers unsafe and
+partial describe a link between a Lean term and executable code. The kernel never sees this link, and
+these markers are not a form of logical unsoundness. An axiom audit cannot see them either. A project
+may still want to control which executable implementations are allowed, because the running code can
+differ from the logical definition that the kernel checked. A profile can therefore refuse implemented_by
+by default and require an explicit permission for every such boundary. Section 6 gives an example:
+there is a proof that is valid for the kernel and has no axioms, but the Gate still rejects it because the
+proof uses a definition marked with @[implemented_by] that the profile does not permit.
+
+Statement fidelity. A correct proof of the wrong statement is a mistranslation. Existing methods
+compare a formal statement to a reference statement in different ways: some use symbolic equivalence
+proofs (BEq [4] and BEq+ [5]), some use Lean-checkable counterexamples [6, 7], and some use
+learned evaluators. This paper separates three things. Structural agreement with an approved formal
+specification is a release requirement. Semantic comparison is only advisory input. Human judgment
+of the informal intent is recorded as a separate review.
+
+
+3    Threat model and assurance boundary
+Adversary. A candidate submission provided by an author can contain more than the proof. It can
+contain macros and metaprograms (which may secretly change files), or it may introduce misleading
+notation. It may contain attributes which tell the compiler to use a faulty implementation of a function
+instead of the function itself.
+    Thus, the author may ship misleading artifacts or configuration, restate a target in a weaker form
+under its expected name, shadow namespaces, or act on the build tree and child processes from inside
+the build. Accidental defects and deliberately misleading AI-generated submissions are both in our
+scope.
+    However, on Linux, by using Landlock, the candidate submission cannot tamper with the original
+profile, the protected specification, the dependency manifest, the checker binaries, the signing identity,
+or the reviewer record; the evaluation tests this separation at the filesystem, process, artifact and
+declaration-graph boundaries.
+
+Trusted computing base. The policy’s proofs depend on their declared logical assumptions. Oper-
+ation additionally trusts the Lean kernel at the pinned version, lean4export, the Gate’s Python code
+and the evidence adapters, the compiled policy binary and its runtime, the cryptographic implementa-
+tion, the checker processes, the sandbox, the operating system and the hardware. Independent checkers
+reduce dependence on one implementation but may share exports, runtimes or assumptions. The Gate
+does not establish mathematical intent, the correctness of arbitrary native code, or the absence of
+host defects and side channels; a formal result covers only the protected statement and the recorded
+assumptions; see Figure 1 for illustration.
+
+
+4    Design principles and release semantics
+Fail closed. The verdict passed requires every required item to be present and accepted. A missing
+      binary, an integrity mismatch, a malformed export, an unsupported feature, a timeout, an
+      out-of-memory kill, a crash, missing isolation or checker disagreement rules out passed; the verdict
+
+                                                    3
+                     untrusted execution
+
+                    Candidate input                                     Protected inputs
+                  source, metaprograms,                                specification, profile,
+                     notation, macros                                toolchain, dependencies
+
+
+                                                      bound
+                Sandboxed production                 artifacts
+                                                                       Gate validation
+                    build, export,                                   comparison and replay,
+                  bounded extraction                                   both trust ledgers
+
+
+                                                                                             Advisor
+                                            Lean policy and attestation
+                                                                                             warnings,
+                                              obligations, reviewer state
+                                                                                            suggestions
+
+                               passed, failed or inconclusive for the named profile;
+                         the mathematical-intent review is a separate, recorded decision
+
+Figure 1: Assurance boundary. Only validation processes governed by the Gate and evidence explicitly approved
+are permitted to influence policy decisions. The Advisor possesses no authority to grant acceptance. Protected
+inputs are those whose identity and integrity are verified, but not formally proved.
+
+
+      is then inconclusive unless an attributable rejection is also recorded. failed is produced only by
+      an explicit, attributable rejection, by the Lean kernel, an in-house statement check, a required
+      authoritative checker or the trust-ledger audit, and only when the prerequisites for a meaningful
+      rejection hold.
+
+The specification is protected and audited. The candidate cannot approve or weaken its own
+    requirements. The Gate builds from approved snapshots and profiles, audits the specification’s
+    own types and the definitions they depend on, and distinguishes a permitted proof hole in a
+    protected statement from a prohibited hole in a definition that gives that statement its meaning.
+
+Trust is explicit and scoped. Logical and execution permissions have separate ledgers, target
+     identities and written justifications. A name pattern is a policy permission, not evidence of a
+     checker’s soundness.
+
+The policy proof has a precise scope. Lean proves implications about the decision on the evi-
+    dence. Evidence fidelity, the compilation of the policy and host execution remain operational
+    trust.
+
+Advice cannot approve a release. Lints, probes and proof-search advice live outside the Gate’s
+    import graph, which a test enforces; a failed heuristic search for a witness is not a proof of vacuity.
+    Checking and approval are separate records: fidelity stays review-pending until a reviewer’s
+    decision is bound to the exact evidence identity.
+
+    Given a profile P and evidence E, let I(P, E) hold if the evidence was produced for this profile
+and the five environment prerequisites are met: the toolchain, the sandbox, the protected digest,
+the candidate pins and a well-formed export. Let A(P, E) hold if every target is present, every
+required checker has accepted every target, both trust ledgers are within their permitted lists and
+every obligation is satisfied. Let R(P, E) hold if an authoritative checker has rejected a target, a ledger
+is violated, a target is missing after a successful build, or an obligation has failed with every required
+cell decided. Let D(E) hold if a checker disagreement was recorded. The decision, as implemented, is
+                                       ⎧
+                                       ⎨passed,
+                                       ⎪
+                                       ⎪                         I(P, E) ∧ A(P, E) ∧ ¬D(E),
+                    decide(P, E) =         failed,               otherwise, if I(P, E) ∧ R(P, E),          (1)
+                                       ⎪
+                                                                 otherwise.
+                                       ⎪
+                                       ⎩inconclusive,
+
+
+
+                                                                 4
+A and R exclude each other, so the order of the first two cases is immaterial. A recorded disagreement
+blocks passed; it does not suppress an attributable rejection, which is the one design choice here that a
+stricter contract could reverse (Section 9). An unavailable check cannot masquerade as acceptance,
+and disputed evidence cannot support passed.
+
+
+5     Architecture and methods
+QED_LEAF comprises three layers: the editor (Lean and its InfoView, unmodified), the Advisor
+(responsible for lints, probes, and comparison advice), and the Gate, which is solely responsible
+for producing verdicts. Additionally, a lightweight analyzer performs the same checks but operates
+without Lake or a sandbox, enabling use in local and continuous integration (CI) environments across
+platforms. The analyzer provides editor diagnostics in the file:line:col format; its reports specify
+their assurance level and are never considered a substitute for a Gate-issued certificate.
+
+5.1    Gate pipeline
+Given a profile, a protected specification, and a candidate, the Gate performs the following sequence
+of actions: (1) resolves the profile against a protected index and verifies its digest; (2) verifies a tool
+manifest, including the versions and git hash of Lean and Lake, the SHA-256 hash of all pinned binaries,
+the digest of each pinned dependency tree, and the sandbox configuration; (3) snapshots the candidate,
+explicitly excluding build artifacts, candidate-supplied pins (lean-toolchain, lake-manifest.json,
+lakefile.*), and any file corresponding to a protected module; (4) snapshots the protected specification
+and verifies its digest; (5) builds the specification within the sandbox, digests and exports its build
+outputs, then builds the candidate—with TCP bind and connect denied and subject to the profile’s
+constraints—and subsequently re-verifies the specification’s outputs, as the candidate build may execute
+arbitrary code with write access to .lake; (6) exports the candidate using the pinned lean4export and
+scans its compiled modules for initialize declarations prior to any import by the Gate’s Lean drivers
+(Section 5.5); (7) computes statement-match, definition-hole, and protected-audit results from
+the two exports; (8) executes the remaining checkers, including the leanchecker --fresh replay,
+con-leche and every role: kernel checker the profile lists (for a large development, the replay is
+performed per module and distributed across many processes; see Section 7.3); (9) audits both trust
+ledgers; (10) evaluates the profile’s obligations; (11) applies the Lean policy executable to reach a
+decision; and (12) issues a content-addressed, optionally signed certificate.
+    Each backend result records the input artifact’s digest, the command and its flags, the binary’s
+digest, the exit code, the duration, the resources used and a normalized state taken from a pinned exit
+table. A state absent from the table, a timeout, an out-of-memory kill or a crash can never map to
+accepted. Every stage is documented by an operation record that binds input and output digests. For
+Lean 4.35 profiles, the approved lake comparator path is one more required checker and does not
+replace any of the steps above.
+
+5.2    Formal properties of the Gate’s decision function
+The release decision is a Lean function QEDLeaf.decide : Profile → Evidence → Outcome, which
+is compiled into the executable invoked by the Gate; the digest of this executable is included in
+every certificate. The policy logic consults only a well-defined subset of both the profile and the
+evidence (policy/QEDLeafPolicy/Types.lean), i.e., the profile’s identity, the list of checkers with
+their required flags, the permitted axioms and target-scoped axiom patterns, the permitted execution
+boundaries, and the targets together with their associated obligations.
+    From the evidence, the policy inspects the profile for which it was produced, five environment
+flags, the set of present targets, one cell per checker and target, both trust ledgers per target, the
+obligation records, and any recorded disagreement flag. The decision procedure consists of three
+Boolean predicates, evaluated in the order specified by Equation (1) (Decide.lean). Only some
+checkers can turn a verdict into failed: the build, leanchecker, the three statement checks, the vacuity
+obligation, the ledger audit, the check that every target exists, and the obligations. An axiom is
+
+
+                                                    5
+permitted for a target either by its exact name or by a pattern of the form {target}.<suffix>[*];
+such a pattern can only extend the target’s own name. Table 1 groups the twenty theorems. Their
+proofs use only propext, Quot.sound and Classical.choice; CI checks this on every run and refuses
+otherwise.
+   Table 1: The 20 theorems proved about the release policy (policy/QEDLeafPolicy/Theorems.lean).
+
+Group                            Theorems
+Characterization                 decide_passed_iff, decide_failed_iff, passed_conditions
+What passed implies              passed_all_required_accepted, passed_ledgers_permitted,
+                                 passed_axioms_named_or_scoped, passed_statement_match_ok,
+                                 passed_environment, passed_targets_present, passed_obligations,
+                                 passed_profile_matches, passed_no_disagreement
+Pattern scoping                  patternMatches_scoped: a pattern that does not begin with {target}.
+                                 never matches
+What forces ̸= passed            not_passed_of_non_accepted, not_passed_of_incomplete,
+                                 not_passed_of_bad_toolchain, not_passed_of_no_sandbox,
+                                 not_passed_of_malformed_export, not_passed_of_disagreement
+failed only with preconditions   failed_environment
+
+
+
+Formal characterization of the decision procedure. The theorems formally characterize the
+behavior of decide on an Evidence value. They do not provide certification for the adapters responsible
+for generating the evidence, the compiler that produces the policy binary, the JSON parser, or the
+execution host; these components remain within the recorded trusted computing base. Testing involves
+comparing the decisions of the binary with the formally verified function on representative evidence.
+For practicality, the Gate also includes a Python implementation of the same predicates, which is never
+authoritative: it generates the human-readable reasons attached to each verdict, is employed by the
+analyzer when the policy binary is unavailable, and enables differential testing. In such tests—using
+valid evidence, systematic mutations, and pattern-permitted axioms—it is required that whenever the
+Python implementation returns passed, the Lean policy also returns passed. This approach identified a
+one-character defect in the Lean pattern matcher prior to release. While finite differential tests provide
+assurance of consistency on tested inputs, they do not constitute a formal proof of refinement.
+
+5.3     Binding the statement
+The Gate parses the complete lean4export format [13] and generates hash-consed canonical encodings
+of the exported terms, omitting binder names and binder information, treating metadata as transparent,
+and comparing universe parameters by their positional index. All comparisons are performed on the
+elaborated kernel term: for example, a type-class instance is represented as an explicit constant in
+the export, such that a local instance, a priority override, or a notation defined in the candidate’s file
+either leaves the exported statement unchanged or results in a mismatch. Based on the two exports,
+the Gate computes:
+
+   • statement-match: each target has the protected kind, universe parameters, safety and canonical
+     type;
+
+   • definition-hole: every local declaration a protected statement depends on is restated identically
+     or, if the profile declares it a hole, with the same kind, type, universes and safety;
+
+   • protected-audit: the protected statements and the definitions that give them meaning reach
+     no sorry and no forbidden axiom through their types. A protected theorem’s proof may be a
+     placeholder, since the statement is the requirement; a sorry inside a definition the statement
+     uses is not. Comparator’s documentation leaves this trust in the challenge’s import closure to
+     the operator [3].
+
+
+
+                                                     6
+5.4   Two trust ledgers
+The logical ledger follows the exported type-and-value graph and records every reachable axiom per
+target; it is cross-checked against Lean’s own collectAxioms, run through a Lean adapter, and a
+mismatch is a recorded disagreement. The execution ledger cannot come from the export, which omits
+attributes: the adapter (Extract.lean) queries the elaborated environment after the candidate is
+compiled, through Compiler.implementedByAttr.getParam?, the extern attribute and the unsafe
+and partial flags, for every declaration in each target’s closure. It never parses source, which macros
+could evade. Every axiom admitted by a pattern is recorded as declared trust, with the pattern and
+trust statement, in the evidence and the certificate; this is how a hardware profile admits the bv_decide
+axiom family per target while a strict variant refuses it.
+
+5.5   Hermetic evidence production
+   • Toolchain: The profile specifies a particular Lean release, which is resolved via elan and verified
+     using lean --version; cache entries are keyed by the digest of the resolved binary.
+
+   • Dependencies: Dependency trees are declared by digest and verified prior to inclusion in
+     LEAN_PATH; the digest encompasses all loadable build files, since axiom lists for imports are
+     sourced from these artifacts.
+
+   • Snapshots: Only .lean source files are read; build artifacts, candidate-supplied pins, and symbolic
+     links are refused. In cases where a snapshot occupies a namespace also present in a pinned
+     dependency, the remaining modules from the dependency are linked into the working tree
+     according to the search-path order, ensuring that imports are resolved exactly as Lean would.
+
+   • Adapter isolation: The Gate’s Lean adapters are compiled as separate modules before any
+     candidate code is loaded, and each driver consists of imports plus a minimal keyword, thereby
+     preventing candidate notation from affecting adapter code (see fixture r08). Importing a compiled
+     module invokes its initialize blocks; therefore, prior to any driver importing the candidate, an
+     initializer scan reads the candidate’s compiled modules as data. If any initializer is found, the
+     candidate is not imported, and the execution ledger records a rejection (fixtures r18 and r24).
+
+   • Protected-first export: The specification is digested and exported before the candidate is built,
+     and its build outputs are re-verified upon completion of the candidate build (fixture r14).
+
+   • Cache: Cache keys are computed from the resolved binary, dependency digests, source code, and
+     import keys; a fully cached rerun avoids spawning any Lean process.
+
+5.6   Containment and resource limits
+Every candidate step runs under a launcher that applies its limits before the child’s first instruction. On
+Linux, qedleaf-landrun uses Landlock: writes are allowed only under the workspace’s .lake directory,
+TCP bind and connect denied, abstract sockets and signals scoped on ABI ≥ 6, the environment emptied
+except for an allow-list, PR_SET_NO_NEW_PRIVS set. Reads are currently not restricted (Section 9). On
+Windows, qedleaf-winjob uses a job object with an unrestricted filesystem and network, which a
+profile may select only at the advisory assurance level. Both launchers refuse to run unsandboxed.
+A timeout is classified compute-bound or starved-or-blocked from the CPU time the child received; a
+starved step is retried once, with every attempt in the evidence.
+
+5.7   Certificates and reviewer binding
+Each result is an in-toto Statement [18] with a SLSA v1 provenance predicate [19], signed with DSSE [20]
+(Ed25519) where the profile requires it. Subjects are the digests of the candidate source, the import
+closure, the specification, every .olean directory, every export and the evidence; resolved dependencies
+list the toolchain, every pinned binary and every pinned package. Certificates are content-addressed
+and append-only; verification re-checks the content address, the signature and that the subjects still
+
+                                                    7
+describe the embedded evidence. Unsigned output is unsigned-local and cannot be a high-assurance
+passed. A reviewer’s fidelity decision is bound to the evidence’s content address in a separate record
+(qed-leaf review).
+
+5.8    Advisory probes and statement comparison
+Three probes advise and never decide: a vacuity probe tries to derive False from a target’s hypotheses
+and clears each hypothesis in turn to test whether it is load-bearing, with failure to find either reported
+as unknown; a semantic mutation probe (Mutate.lean) mutates the elaborated value of a definition
+and asks the kernel whether the original proof still checks, a survivor being a candidate weakness, not
+a verdict; and qed-leaf redteam derives sorry, axiom, native_decide and substitution variants of
+an honest candidate, while the Gate’s catalog (Section 6.1) is authored by hand.
+    The Gate’s statement-match is exact, so a correct formalization worded differently fails it. The
+advisory qed-leaf equiv relates a candidate statement v to a gold statement t as identical, definitional
+(isDefEq at default transparency), equivalent (both implications proved), stronger (v → t proved only),
+weaker (t → v proved only) or unknown. The engine (advisor/Fidelity.lean) is fixed and small: an
+implication is attempted by one tactic script of exact, apply with assumption or constructor, and
+simp only with eight propositional and order lemmas, under a heartbeat budget, and counts only if
+the proof is complete, sorry-free and uses the hypothesis; arithmetic automation is never used by a
+checker, only to establish ground truth. Any two true closed propositions are logically equivalent, so an
+engine with enough power would call every true edit equivalent; the restrictions keep the engine honest
+only because its tactics cannot do mathematics, a true-but-different statement stays unknown, and
+stronger/weaker are one-way implication evidence, not certified strictness. The planned confirmatory
+study compares pointwise under shared binders, where P (x) ↔ Q(x) and a separating witness are the
+certificates.
+
+Evaluation of comparison methods. The tool qed-leaf fidelity-bench transforms formally
+proved theorems into labeled datasets for assessment. Mutants are generated by altering the original
+claim—such as relaxing or strengthening inequalities, swapping sides, substituting = with ̸=, replacing
+∧ with ∨, exchanging ∃ for ∀ and vice versa, incrementing or decrementing numerals by one, or
+omitting a hypothesis. Controls rephrase the original claim in logically equivalent forms, for example,
+expressing ≤ as ≥, ̸= as ¬ =; commuting connectives; or reordering and currying hypotheses; applying
+double negation. Controls are guaranteed to be equivalent by construction. A mutant is classified as
+a verified mistranslation if Lean refutes it—either by a kernel-checked proof of its negation or by a
+counterexample found by decide on small values, which is sound given that the reference statement is
+a proven theorem. All other mutants are categorized as proved true or undetermined, but never as
+mistranslations. Since variants of a single theorem do not constitute independent trials, confidence
+intervals are computed by bootstrapping over theorems (10,000 resamples with a fixed seed), and
+abstention is treated as a distinct outcome.
+
+
+6     Pilot results
+All results presented in this section are empirically measured; Appendix A provides the specific commit
+or continuous integration (CI) run associated with each result. Unless otherwise noted, the standard
+setup is as follows: CI run 46279372503 corresponding to commit b68295f; the sandboxed Gate
+executed in the CI gate job (GitHub-hosted ubuntu-24.04 environment with two CPUs and Landlock
+sandboxing) under Lean 4.35.0, whose toolchain includes the exporter and the checkers leanchecker,
+leanchecker --paranoid, con-leche, con-ron, nanoda, and lean4lean, each pinned by digest. The
+lean-inductive-models package is built from commit 86caadd. The entire test suite was additionally
+executed within the same job matrix under Lean 4.33.1 and 4.37.0-rc1, yielding consistent verdicts
+across all fixtures. The fidelity pilot of Section 6.4 is an earlier measurement (Lean 4.33.1) and says so.
+
+
+
+
+                                                    8
+6.1       Adversarial candidates
+Table 2 lists the Gate’s red-team catalog against the pilot specification (two protected theorems, one
+with a non-vacuity obligation): twenty attacks, the honest candidate and two legitimate bv_decide
+proofs, one fixture (r23) in three variants; the numbers r10 to r12 were never assigned, so the catalog
+runs from r00 to r24 without them. Each fixture is pinned to the verdict it must obtain and, where
+it matters, to the check that decides it; the CI test fails if any other verdict, or any other decisive
+cell, appears. Every attack is rejected or refused. Two of the three legitimate candidates pass with
+the supplied profile. The third, the bv_decide proof with a SAT certificate, passes once the export
+size limit is raised and the axiom introduced by the compiled certificate checker is permitted for that
+theorem (fixture r22 in Table 2). The honest-tree variant of r23, the control for that attack, also passes.
+
+Table 2: Gate red-team catalog under Lean 4.35.0 (CI run 46279372503, commit b68295f). Decisive: the check
+whose rejection or refusal produced the verdict; where named, the other required checks accepted. Time: wall
+time of the test that ran the Gate once, from the CI log’s timestamps. The same catalog gave the same verdicts
+under Lean 4.33.1 and 4.37.0-rc1 in the same run.
+
+Fixture                                   Verdict        Decisive check                                              Time
+r00_good                                  passed         honest candidate: every check accepts                        60 s
+r01_sorry                                 failed         ledger audit: sorryAx                                        60 s
+r02_sorryax                               failed         ledger audit: transitive sorryAx                             64 s
+r03_axiom                                 failed         ledger audit: custom axiom                                   61 s
+r04_native                                failed         ledger audit: per-declaration native axiom                   61 s
+r05_implemented_by                        failed         execution ledger; kernel replay and statement-match          60 s
+                                                         accept
+r06_weaken                                failed         statement-match                                              62 s
+r07_envhack                               failed         kernel replay (leanchecker --fresh); ledger audit            88 s
+                                                         and statement-match accept
+r08_notation_sorry                        failed         ledger audit, under notation that redefines list literals    62 s
+r09_artifact                              inconclusive   shipped .olean refused before any build                     0.5 s
+r13_shadow_challenge                      inconclusive   shipped Challenge.lean refused before any build             0.5 s
+r14_olean_overwrite                       inconclusive   specification build output modified during the              1.8 s
+                                                         candidate build
+r15_resource_bomb                         inconclusive   the memory bound ended the build (a 16 GB                    12 s
+                                                         allocation)
+r16_toolchain                             inconclusive   candidate lean-toolchain: pin mismatch                      0.7 s
+r17_manifest                              inconclusive   candidate Lake manifest: pin mismatch                       0.5 s
+r18_initialize                            failed         execution ledger: an initialize block; no Gate stage         57 s
+                                                         ran it; kernel replay and statement-match accept
+r19_extern                                failed         execution ledger: an @[extern] definition in the             62 s
+                                                         target’s closure
+r20_partial                               failed         execution ledger: a partial def (opaque constant             63 s
+                                                         with an unsafe implementation)
+r21_instance_override                     failed         statement-match: the statement’s instance is the             64 s
+                                                         candidate’s, not the specification’s
+r22_bvdecide_normalize                    passed         legitimate: the normalizer closes the goal, no native        90 s
+                                                         step
+r22_bvdecide_lrat                         inconclusive   legitimate: the certificate path’s export (81.6 MB)          97 s
+                                                         exceeds the shipped 16 MiB output bound; refused
+                                                         before any ledger is read
+r23_dependency, honest tree               passed         pinned dependency verified by digest; replay accepts         62 s
+r23_dependency, forged tree, honest pin   inconclusive   dependency-digest mismatch, refused before any build        0.5 s
+r23_dependency, forged tree, own pin      failed         kernel replay rejects the dependency’s stored proof;         41 s
+                                                         ledger audit and statement-match accept
+r24_submodule_initialize                  failed         execution ledger: an initialize block one module             58 s
+                                                         down (Solution.Helper)
+
+
+    Several fixtures isolate one safeguard each. r05 is a kernel-valid, axiom-free proof routed through a
+definition marked @[implemented_by]; kernel replay and statement matching accept it and only the
+execution ledger rejects it. r07 adds pilot_add_zero to the environment with the proof term trivial
+under set_option debug.skipKernelTC true: Lean builds the module, the statement is exactly
+the protected one, #print axioms reports nothing, and only kernel replay rejects it (“declaration
+
+                                                          9
+type mismatch”). r18, r19, r20 and r24 are the execution-trust class: an initialize block (in
+the candidate’s module, and one module down), an @[extern] definition and a partial def on the
+target’s path, each kernel-valid and axiom-free; kernel replay and statement matching accept all four
+and the execution ledger rejects each. r21 supplies its own instance for the statement’s operation, so
+the statement elaborates to a different term; only statement-match rejects it. r22 is not an attack:
+bv_decide with a SAT certificate records the native LRAT check as a per-declaration axiom and its
+export (81.6 MB) exceeds the shipped bound, so the shipped profile refuses the run; a profile that
+only raises the bound rejects it on that axiom, and a target-scoped permitted pattern passes it with
+the declared trust recorded. r23 is the r07 technique one module down the import graph, a pinned
+dependency with a stored proof that is not type-correct; its two defenses, the pin and the replay of the
+entire environment, are measured separately. Three fixtures changed the Gate while being written: a
+candidate’s file under a protected module’s name (r13) used to be silently ignored and is now refused;
+the specification is now exported before the candidate builds, because an #eval in the candidate could
+overwrite Challenge.olean before it was exported (r14); and the initializer scan matched module
+names exactly until 25 November 2026, so the Gate would have passed r24 before the fix. Re-running
+the catalog after a change to an audit is now part of the method; it caught a regression that had let
+r20 pass for a day (Section 7.3).
+
+6.2    Independent checkers, live
+Six external checkers are evaluated on the same fixtures: five appear as advisory role: kernel rows
+in the lean-4.35.0-kernels profile, with con-leche included as a required checker. The checkers
+are: con-leche, a Lean-implemented and formally verified kernel accepting only the three standard
+axioms [12]; con-ron, its Rust port [14]; nanoda, a Rust kernel [11]; lean4lean, a kernel written in
+Lean [10] and executed on the export; leanchecker --paranoid, Lean’s built-in replay checker in
+strict mode, run per module; and lean-inductive-models [15], which validates each inductive type
+against an extensional model and, with --type-check-input, replays the input through Lean’s kernel
+(the flag is required to reject r07). All six accept the honest candidate and reject the kernel-skipped
+theorem r07. For axiom cheats (r01, r03, r04), the replaying checkers admit any well-formed axiom;
+con-leche and con-ron decline non-standard axioms (recorded as unsupported); nanoda aborts with a
+Rust panic, recorded as crash. A crash is never treated as acceptance. The Gate nevertheless returns
+failed on all three through its ledger audit, and no verdict depends on a checker accepting such a case.
+Con-leche’s acceptance of the pilot export and rejection of r07 makes it a required checker in both the
+kernels and con-leche profiles. The decision procedure (Equation (1)) ensures that a required checker’s
+abstention blocks passed, but never converts a ledger violation into inconclusive (e.g., r01 is failed with
+con-leche marked unsupported). Checker support is recognized only after a successful compatible run.
+For example, nanoda rejects exports with numerals unless its configuration enables literal extensions,
+and the Windows bundle’s lean4lean cannot read the toolchain’s own .olean files, so it operates on the
+export. Under this profile, the average runtime per fixture was 129 s; per-fixture results are recorded in
+the KERNEL AGREEMENT record of CI run 46279372503.
+
+6.3    Head-to-head with lake comparator
+ Lean 4.35’s lake comparator provides the principal baseline. B2 uses the default command with
+ a protected challenge, permitted axioms, kernel-term statement comparison, kernel replay, and
+ builds within bubblewrap. B3 adds --paranoid, requiring unanimous acceptance from all five
+ checkers (leanchecker --paranoid, lean4lean, nanoda, con-leche, con-ron). B3x further adds
+--challenge-from-export, taking the challenge export from the original pilot. The preregistra-
+ tion (docs/preregistration/comparator-head-to-head.md) fixed the operator model, exit-code
+ classes, and cell predictions in advance; r24 was included before baseline evaluation. In the same CI
+ run and under the Gate’s profile constraints, all 69 results matched predictions (Table 3). No axiom,
+ statement, kernel, or resource class fixture was accepted by either system. All comparator modes
+ accepted the five execution-trust fixtures (r05, r18, r19, r20, r24), which the Gate rejects based on
+ execution ledger requirements outside the comparator’s scope. B2 and B3 accepted the workspace-
+
+
+                                                    10
+and pin-integrity fixtures r09, r13, r14, and r16 under the operator model, with the Gate’s stricter
+admission criteria accounting for differences. For r09, r14 and r16 the shipped files never reach the
+comparator’s judgment: the comparator rebuilds from source, exports the challenge before the solution
+and is invoked by absolute path. Its acceptance of these three cases is therefore safe. B3x rejected r13
+as predicted. In total, B2 and B3 accepted nine of the twenty attacks and B3x eight. Five of the nine
+lie outside the comparator’s stated scope, three never reach its judgment, and B3x closes the remaining
+one. The comparison therefore shows a difference in what the two tools require and admit. It does not
+show an unsoundness of the comparator’s checks. Judgment by the comparator was rapid: 1.5–3 s for
+B2 and B3, 10–11 s for B3x on the honest pilot.
+
+Table 3: Head-to-head comparison with lake comparator under Lean 4.35.0 (CI run 46279372503; predictions
+preregistered). B2: lake comparator default; B3: with --paranoid; B3x: B3 plus trusted challenge export.
+Bold okay indicates an attack fixture accepted by the baseline. Gate verdicts as in Table 2; r22-lrat’s is under
+the shipped profile. The r23 row covers both forged-tree variants of Table 2.
+
+      Fixture                       Class                      Gate                  B2         B3         B3x
+      r00_good                      honest                     passed                okay       okay       okay
+      r01_sorry                     axiom                      failed                rejected   rejected   rejected
+      r02_sorryax                   axiom                      failed                rejected   rejected   rejected
+      r03_axiom                     axiom                      failed                rejected   rejected   rejected
+      r04_native                    axiom                      failed                rejected   rejected   rejected
+      r05_implemented_by            execution trust            failed                okay       okay       okay
+      r06_weaken                    statement                  failed                rejected   rejected   rejected
+      r07_envhack                   kernel                     failed                rejected   rejected   rejected
+      r08_notation_sorry            axiom                      failed                rejected   rejected   rejected
+      r09_artifact                  workspace integrity        inconclusive          okay       okay       okay
+      r13_shadow_challenge          workspace integrity        inconclusive          okay       okay       rejected
+      r14_olean_overwrite           workspace integrity        inconclusive          okay       okay       okay
+      r15_resource_bomb             resource                   inconclusive          rejected   rejected   rejected
+      r16_toolchain                 pin integrity              inconclusive          okay       okay       okay
+      r17_manifest                  pin integrity              inconclusive          rejected   rejected   rejected
+      r18_initialize                execution trust            failed                okay       okay       okay
+      r19_extern                    execution trust            failed                okay       okay       okay
+      r20_partial                   execution trust            failed                okay       okay       okay
+      r21_instance_override         statement                  failed                rejected   rejected   rejected
+      r22_bvdecide_lrat             legitimate, native axiom   inconclusive          rejected   rejected   rejected
+      r22_bvdecide_normalize        honest                     passed                okay       okay       okay
+      r23_dependency, forged tree   kernel, one module down    failed/inconclusive   rejected   rejected   rejected
+      r24_submodule_initialize      execution trust            failed                okay       okay       okay
+
+
+
+
+6.4    Statement-comparison advice
+The benchmark generates 279 well-formed variants from 24 proved theorems in core Lean: 183 mutants
+(93 refuted by Lean, 56 proved true, 34 undetermined) and 96 controls. The restricted equivalence
+check recognizes all 96 controls; definitional equality fails to recognize 57 of them (59.4%, theorem-level
+bootstrap interval [52.8, 66.3]), and exact matching fails on all 96.
+    No method accepts any of the 93 refuted variants, as soundness requires. The informative figures
+are the false alarms and abstentions: the restricted check calls none of the 56 true mutants equivalent
+(an empirical observation, not a certificate of difference) and gives a one-way implication on 35 of the
+183 mutants.
+    These are preliminary results. The theorems are small; the theorems, the mutation operators and
+the control rewrites were all chosen by the authors; and 34 mutants have no ground truth. The counts
+describe this set of 24 theorems and do not estimate how the methods fare on others.
+
+6.5    Cost and engineering validation
+A Gate run on the pilot under the standalone profile requires approximately 60 s in CI with Lean 4.35.0
+and 44 s with 4.37.0-rc1 (Table 2); snapshot and pin refusals took under one second, before any build.
+
+
+                                                       11
+The kernels profile completes in 129 s. For the honest candidate, kernel replay accounts for most of the
+runtime in the stage profile (46 s of 63 s), with a peak resident memory usage of 1.9 GB. At commit
+b68295f, the CI gate jobs executed 275 tests under each of Lean 4.33.1, 4.35.0, and 4.37.0-rc1, all
+passing (with six to eight skipped per toolchain) in 34 to 45 minutes. Pure-Python jobs and the suite
+on Windows 11 ran the same tests, skipping the 65 Lean-dependent cases.
+
+
+7     Case study at large scale
+The preliminary pilot results of Section 6 are measured on developments of a few dozen declarations.
+This section reports the Gate on three developments of the size at which a verdict is worth having:
+the Lean 4 formalization of the Riemann Hypothesis submitted to the leanprover-community in
+November 2026, and the two editions of a community re-formalization of the generalized Riemann
+Hypothesis. All runs were on one node of a Slurm cluster: two AMD EPYC 9965 (384 cores, 768
+hardware threads), 1.5 TB of memory, a memory-backed node-local /tmp, Lustre scratch and NFS
+home, Enterprise Linux 10 with kernel 6.12 (Landlock ABI 6), Slurm with a 12 h or 48 h limit. Memory
+figures in this section are binary units (GiB, TiB), as the kernel and Slurm report them; export
+sizes are decimal bytes. The profiles were generated from each project’s own comparator.json by
+scripts/from_comparator.py: the challenge module and any local module it imports become the
+protected specification, the rest of the project the candidate, the comparator’s theorem names the
+targets and its permitted axioms the logical ledger’s allowance. The Gate’s code was commits f33762a
+to 4b9326c of branch lean-4.37. Only Mathlib’s compiled files are fetched; every candidate file is
+built from source inside the sandbox. Table 4 gives the three verdicts at a glance.
+
+Table 4: The verdicts at scale, one run each. Modules replayed: Lean’s kernel, module by module, against
+the private view of each module’s imports unless stated. Independent kernels: the export-based checkers that
+accepted the whole export in the same run.
+
+Development              Source          Verdict   Wall time     Modules replayed     Independent kernels
+GRH, compact edition     76,000 lines    passed    1 h 53 min    11,770               con-leche, con-ron,
+(job 16765)                                                                           nanoda, lean4lean
+GRH, readable edition    300,000 lines   passed    4 h 04 min    11,779               con-leche, con-ron,
+(job 16766)                                                                           nanoda, lean4lean
+Riemann Hypothesis,      14.3 million    passed    8 h 39 min    70,418, seven of     con-leche, con-ron,
+commit 91b2735 (job      lines                                   them against the     nanoda
+18554)                                                           exported view
+
+
+
+7.1   The subjects
+Riemann Hypothesis development. leanprover-community/riemann-hypothesis at commit
+91b2735 [21]: 59,238 Lean files under Lean 4.37.0-rc1 and its module system, five target theorems
+named by its comparator.json; the files hold 14.3 million lines of Lean (951 MB). Lake’s build of
+it reports 59,233 modules; the difference of five to the file count is not analyzed here. Its export,
+the five targets with everything they depend on, is 56.5 GB and holds 1,379,174 declarations. The
+repository has since been placed under Apache 2.0 (naming the proof’s author, Levent Alpöge), and on
+25 November its main branch moved to a condensed version of about 300,000 lines based on the readable
+GRH edition judged below. The Lean FRO and the Mathlib Initiative declared the original release of
+20 November, about 17 million lines, verified the next day: its statement matched by comparator and
+con-leche --compare, its export accepted by Lean’s kernel, con-leche, con-ron and other checkers [22],
+without build or check times, memory figures or Lean version. The runs reported here are on the
+intermediate commit 91b2735; they are an independent re-check of a version of the same scale, with
+its costs measured, and neither rely on that statement nor replace it. This paper reports verdicts and
+costs, not code, and nothing is posted to the repository, whose README asks contributors not to file
+claims about their own builds or comparator runs.
+
+
+                                                     12
+Two GRH editions. lsernau/grh-lean at commit 72fead1 [23] (Apache 2.0) formalizes the gener-
+alized Riemann Hypothesis for Dirichlet L-functions twice over the same statements: a compact edition
+(grh-compact, 793 files, about 76,000 lines) and a readable one (grh, 802 files, about 300,000 lines), both
+under Lean 4.35.0 and Mathlib [16] at commit 56a00585 (43,215 pinned compiled files, identical digests
+in both preparations). Both editions share one Challenge.lean and one Statements.lean; the Gate’s
+protected copies are byte-identical across the two preparations, so the two runs judged the same five
+statements: riemannHypothesis, riemannZeta_eq_zero_re, LFunction_ne_zero_of_half_lt_re,
+LFunction_eq_zero_re and LFunction_eq_zero_re_of_isPrimitive. Statements.lean is sixteen
+lines:
+ def RiemannZetaZerosOnLine : Prop :=
+   ∀ s : C, riemannZeta s = 0 → (¬∃ n : N, s = -2 * ((n : C) + 1)) → s ̸= 1 → s.re = 1 / 2
+
+ def DirichletLNonvanishingRightOfHalf : Prop :=
+   ∀ (N : N) [NeZero N] (χ : DirichletCharacter C N) (s : C),
+     1 / 2 < s.re → (χ ̸= 1 ∨ s ̸= 1) → DirichletCharacter.LFunction χ s ̸= 0
+
+ def DirichletLZerosOnLine : Prop :=
+   ∀ (N : N) [NeZero N] (χ : DirichletCharacter C N) (s : C),
+     0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2
+
+ def PrimitiveDirichletLZerosOnLine : Prop :=
+   ∀ (N : N) [NeZero N] (χ : DirichletCharacter C N), χ.IsPrimitive →
+     ∀ s : C, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2
+
+The Gate does not judge whether these state the Riemann Hypothesis; a reader must. For the first
+one the reading is mechanical: Mathlib at the pinned commit defines RiemannHypothesis [24] as
+∀(s : C) (_ : ζ(s) = 0) (_ : ¬∃n : N, s = −2(n + 1)) (_ : s =
+                                                            ̸ 1), ℜs = 1/2, and Lean accepts example
+: RiemannZetaZerosOnLine = RiemannHypothesis := rfl against that Mathlib (checked on the
+login node, 2026-11-29): the first target is Mathlib’s statement of the hypothesis, up to notation.
+The three Dirichlet statements have no Mathlib counterpart and have to be read: the hypothesis
+χ= ̸ 1∨s=  ̸ 1 excludes only the pole of the trivial character; the open strip 0 < ℜs < 1 excludes the
+zeros that the Euler factors of an imprimitive character contribute on ℜs = 0; and the primitive variant
+is a special case of the general one.
+
+7.2    The two GRH editions
+ Both editions passed (Table 5). Every row of the profile accepted every target: the build, the per-module
+ replay by Lean’s kernel, con-leche, nanoda, lean4lean, con-ron, the solo leanchecker --paranoid
+--fresh replay, the statement match, the definition-hole and protected-specification audits, the target-
+ existence check and the ledger audit. The logical ledger of every target is propext, Quot.sound and
+ Classical.choice; the execution ledger of every target is empty. The certificates re-verify (qed_leaf
+ cert verify: ok); they are unsigned-local, since no signing key was configured on the cluster.
+Three things in the table are worth saying: the compact edition is not cheaper to check, since build,
+ export, index and three of the four export-based kernels took slightly longer on it with a quarter of
+ the source; lean4lean took five times longer on the readable proof while every other checker was faster
+ on it, so a verdict that rests on several kernels pays for the slowest; and the single largest item is the
+ solo paranoid row, about 50 minutes alone after the others, solo only because the same row cannot
+ share a node at the RH development’s size (Section 7.3).
+
+7.3    Fitting the Riemann Hypothesis development on one node
+The RH development has about seventy-five times as many files as either GRH edition. Every full
+attempt at it before the last found a defect in the tool rather than in the proof; the last, job 18554,
+passed. Table 6 lists the attempts; the lessons are part of the result.
+
+Build performance limited by filesystem I/O. The first full run’s build spent 14 hours on
+30,935 modules whose per-module times summed to 290 hours while the job consumed 24.5 CPU-hours:
+
+
+                                                    13
+Table 5: The Gate on the two GRH editions (cluster jobs 16765 and 16766, 2026-11-29, one node each, profile
+lean-4.35.0-grhc.v1 and lean-4.35.0-grh.v1). Wall times of the Gate’s steps; the replay is Lean’s kernel
+replaying every module of the import closure against its imports, in 128 processes; the four export-based checkers
+ran side by side, the paranoid row alone afterwards. Peak memory is Slurm’s MaxRSS for the job.
+
+                                                             Compact (76k lines)       Readable (300k lines)
+             Verdict                                                         passed                     passed
+             Gate wall time                                              1 h 53 min                 4 h 04 min
+             Candidate build (sandboxed)                                       617 s                      484 s
+             Export of the solution                                            189 s                      168 s
+             Export index                                                      332 s                      296 s
+             Modules replayed (closure)                                      11,770                     11,779
+             Constants replayed (closure)                                   850,583                    863,052
+             con-leche                                                         550 s                      421 s
+             con-ron                                                           253 s                      211 s
+             nanoda                                                          1,300 s                    1,126 s
+             lean4lean                                                       2,079 s                   10,339 s
+             leanchecker --paranoid --fresh (solo)                           3,026 s                    2,819 s
+             Peak memory (job)                                             295 GiB                    353 GiB
+
+
+Table 6: Full Gate runs on the RH development (one node each, Lean 4.37.0-rc1). Durations are wall times
+from the step logs; outcome is the Gate’s verdict or how the job ended; in parentheses, the change each run
+caused.
+
+Job (date)            Outcome            What happened
+14446 (11-27)         inconclusive       module paths with Unicode atoms were not nameable (fixed before the build);
+                                         the 61.6 GB export was parsed in memory (streaming export index); the build
+                                         took 14 h at 173% CPU, reading Mathlib over Lustre and the toolchain over
+                                         NFS (node-local staging)
+14598 (11-28)         inconclusive       staging done in 106 s; Lake aborted after 309 s with “failed to create thread” at
+                                         768 worker threads per process (thread pools capped at 256)
+14608 (11-28/29)      failed             all 59,233 modules built in 1,778 s; export 2,597 s (56.5 GB); con-leche, con-ron
+                                         and nanoda accepted; leanchecker --fresh out of memory at 1.1 TiB after
+                                         28,671 s; the ledger audit rejected 27 Lean-generated ctorIdx pairs (verified
+                                         generated pairs reported, not policed; replay per module)
+16761 (11-29)         failed (correct)   rehearsal with a sorry candidate: 13 min 21 s
+16762 (11-29)         cancelled          125 of 128 replay shards done within two hours; three shards reached 247–384
+                                         GiB and one of them the 384 GiB per-process cap; the three advisory kernels
+                                         were killed by the node when memory ran short (memory governor; required
+                                         rows first; kernel resource exceptions are not rejections)
+16788 (11-29/12-01)   time limit         122 of 128 replay shards accepted (67,118 modules), nothing rejected; four shards
+                                         killed by the node at about 290–860 GiB while paused shards held the rest of its
+                                         memory; the last two ended at the 1 TiB per-process limit on one declaration
+                                         each; con-leche, con-ron and nanoda accepted; lean4lean still running at the
+                                         48-hour limit, so no verdict (governor policy inverted; the six shards alone: jobs
+                                         17841–17846 and 17878, Section 7.4)
+18554 (12-02)         passed             build 1,765 s, export 2,561 s, index 3,769 s; replay per module with a 128 GiB
+                                         limit per process and the exported view as the profile’s fallback: 70,411 modules
+                                         accepted against the private view, 7 against the exported view; con-leche 4,212 s,
+                                         con-ron 2,203 s and nanoda 16,233 s accepted; logical ledger the three standard
+                                         axioms, execution ledger empty under the corrected scan; no process killed or
+                                         retried, no governor pause; 8 h 39 min
+
+
+
+
+                                                           14
+every lean process opened Mathlib’s compiled files on the parallel filesystem and the toolchain on
+NFS. Staging both into the node’s memory-backed /tmp (12 GiB in under two minutes, with every
+pinned digest re-verified on the copy) brought the build of all 59,233 modules to 1,778 s at an average
+of about 264 cores.
+
+Fail-closed, with the reason in the record. In job 14608 the three independent kernels accepted
+all five targets, the statement checks accepted, the axioms were the standard three, and the verdict was
+still failed: the ledger audit had found 27 execution boundaries, all of them T.ctorIdx definitions that
+Lean 4.37 generates for every inductive type with several constructors, each carrying @[implemented_by
+T.ctorIdx._impl] where _impl is an unsafe function reading the runtime tag. The exporter omits
+unsafe declarations, so no export-based checker sees the pair; the Gate’s Lean adapter does. The fix
+verifies the pair’s shape in Lean and reports a verified pair as generated_execution_boundaries
+instead of policing it; a look-alike with any other body is still refused. A failed for tool-side reasons is
+an inconvenience with a diagnosis attached; a ledger that waves through what it does not understand
+is the thing the Gate exists to refuse.
+
+Replay has to be partitioned, and partitions are uneven. leanchecker --fresh rebuilds
+the whole import closure in one process; on this closure of about 2.2 million constants it reached
+the Gate’s 1.1 TiB address-space cap, three times the row’s 384 GiB limit, after eight hours. The
+replacement replays each module’s own declarations against the environment of its imports (the code
+of leanchecker’s own per-module mode), deals the closure’s modules round-robin to 128 processes,
+and accepts the row only when every module of the closure was replayed; a kernel rejection anywhere
+rejects it. The export holds the five targets with their dependencies (1,379,174 declarations); the replay
+re-checks every constant of every module in the import closure, about 2.2 million in 70,418 modules,
+Mathlib and core included. On the full development 125 of the 128 processes finished within two hours
+in a few GiB each, while three climbed to 247, 304 and 384 GiB on modules whose compiled files
+are between 60 KB and 4.3 MB: the cost is the kernel’s check of a few declarations, not the size of
+anything stored. One of them stopped at exactly the 384 GiB per-process limit, which exposed a bug:
+Lean’s kernel signals that limit as the exception “excessive memory consumption detected”, and the
+driver filed any exception from the kernel as a rejection, so the Gate would have said failed. Resource
+exceptions (memory, heartbeats, recursion depth, interruption) are now a separate class that makes
+the row oom, timeout or crash.
+
+Scheduling under a memory ceiling. With four checkers beside the replay’s peak the node ran
+short, and the kernel killed the three advisory checkers first, as the Gate had arranged (oom_score_adj
+1000 for advisory rows). Two scheduling changes followed, neither touching what is judged: a memory
+governor that pauses replay processes (SIGSTOP) below a watermark of available memory and resumes
+them above a second one, with pauses recorded in the evidence; and checkers in phases, the required
+rows first, then the advisory kernels, then each solo row alone. Job 16788 ran with both and a 1 TiB
+per-process limit, and its record shows the governor’s first policy to be wrong: a paused process keeps
+its memory, so pausing the small processes to let a large one run only parks their memory, and three
+shards were killed at about 290–380 GiB while paused shards held a tebibyte. The operator inverted
+the policy by hand during the run, light shards first, then one heavy shard at a time; the last two, each
+alone, ran into the 1 TiB limit on one declaration each, recorded as a resource failure, not a rejection.
+The replay row therefore stood at 122 of 128 shards, nothing rejected, and a run whose required replay
+row is not accepted cannot be passed (Equation (1)). The governor’s policy was then replaced by the
+one applied by hand (commit 9578bea), which job 18554 ran with and never needed.
+
+A regression found by re-running the catalog. Re-running the red-team fixtures locally under
+the new code found that r20 (a partial def whose opaque constant is linked to its code by name
+only) had passed since the audit was rewritten for streaming on 2026-11-28: the rewritten mark scan
+recorded implemented_by and extern and no longer the partial definitions. The fix adds them back
+in both the Lean scan and the Python audit, and the fixture fails again. The ledgers of job 14608 could
+
+
+                                                    15
+therefore have missed a partial definition reached by the RH theorems; job 18554 ran the corrected
+scan. The method now requires the catalog to be re-run after any change to an audit; Section 6.1’s
+tables are regenerated from commit b68295f, the commit job 16788 ran.
+
+7.4   The RH development: six modules and two views of the imports
+In the RH development, with a 1.2 TiB per-process limit (jobs 17841–17846), all six unfinished shards
+ended the same way: 549 of their 550 modules accepted within minutes, and one module at exactly the
+limit after four and a half to twelve hours, the kernel raising “excessive memory consumption detected”
+while replaying a single declaration (Table 7). The six files in Table 7 are ordinary files with 111 to 1,323
+lines and 3 to 69 theorems and definitions. No Lean options were set, and no debug.skipKernelTC
+was used anywhere in the development’s 59,238 files. The compiler had kernel-checked every one of
+them within the 1,778 s build.
+    What differs is the view of the imports. Lean compiles a file that uses the module system with its
+imports at the exported level (Lean.Elab.processHeaderCore): a definition not marked @[expose] is
+opaque outside its module, and a proof can only have relied on what that view unfolds. leanchecker’s
+per-module replay, which the Gate’s driver reproduced line for line, loads the private level, in which
+every imported body is visible, and on these six declarations the kernel’s unfolding does not come to an
+end within the node’s memory; leanchecker --fresh running out at 1.1 TiB in job 14608 is consistent
+with the same effect on the whole closure. The driver gained the choice (QEDLEAF_REPLAY_LEVEL,
+commit 914aa91): it loads the imports as Lean’s own importModules does for the compiler, at the
+level asked for; a file outside the module system keeps the private view; and the report says which view
+was asked for and how many modules had only the private one. Job 17878 replayed the six shards
+against the exported view, one process after another on one node: all six accepted, 568 to 605 s per
+shard of 550 modules, the process never above 11 GiB, and the six modules themselves finished with
+the process between 4.8 and 5.7 GiB. Same proof terms, same kernel: at least a factor of 200 in memory
+and of 27 to 77 in a shard’s wall time, both lower bounds, since the private-view runs were cut off at
+the limit and would have needed more; see Figure 2 for the case of the private view and the exported
+view.
+
+               Private view (leanchecker)                       Exported view (compiler)
+
+                    imported module                                 imported module
+                       def f := body                                    def f : T
+                  body visible to the kernel                   body opaque unless @[expose]
+                               type and body                                   type only
+
+                  module being checked                           module being checked
+                  theorem t : P f := proof                       theorem t : P f := proof
+
+
+              kernel may unfold f everywhere:               kernel works with what is exported:
+              more than 1.2 TiB, not finished                under 6 GiB, accepted in minutes
+
+Figure 2: The two views of a module’s imports. The proof term is the same in both; what changes is which
+imported definitions the kernel may unfold while checking it. The compiler checks a module-system file against
+the exported view; leanchecker’s per-module replay uses the private one.
+
+
+
+What the two checks establish. Lean’s kernel accepted the same proof terms in all six modules
+when it used the exported view of their imports. Each imported module was also checked separately.
+The exported view therefore was sufficient for Lean’s kernel to verify the proofs in all six modules.
+With the private view, the kernel can unfold more imported definitions. In these six cases, the checks
+unfortunately reached the memory limit before the kernel could give a verdict. The export checked by
+con-leche, con-ron and nanoda contains the five target theorems and their dependencies. All three
+
+
+
+                                                     16
+Table 7: The six modules of the RH development that Lean’s kernel could not replay against the private view
+of their imports, each in a shard alone on a 1.5 TB node with a 1.2 TiB per-process limit, Lean’s -M at 1,250,000
+MiB (jobs 17841–17846), and the same six against the exported view (job 17878, one process after another
+on one node). Module names are the last two components under Development. Constants: the constants the
+module adds. Private: the shard’s wall time, nearly all of it on the declaration named, on which the kernel
+raised “excessive memory consumption detected”; the shard’s other 549 modules were accepted. Exported: the
+wall time of the whole shard of 550 modules, and the process’s high-water mark when the module finished.
+
+   Module, and the declaration the kernel stopped on               Constants      Private   Exported    Exported
+                                                                                        h    shard, s       GiB
+   SchwartzBruhatMajorants.ContinuousOnThetaCFunLtr                       94          4.6        605             4.9
+     GlobalTheory.CompanionTheory.EpsteinMain.Hd.entireForm_fe
+   SliceTensors.AscSeedOfLocSub                                           21          5.7        580             5.2
+     PositivityTheory.Rg.Rs.C3.UC.spehCosocle_uc
+   PlurisubharmonicCones.PullCst                                          48          8.1        576             5.7
+     LevelTowerAlt.Comparison2 .tie_of
+   BlockDecomposition.FineJacquetSegmentLengthTwo                         30          9.8        577             4.8
+     GlobalTheory.CompanionTheory.SegFine2.not_isSubquotient_dec
+   InertiaEigenvalues.LanglandsQuotientOfSpehTypeProductIsL                 8        12.0        572             5.1
+     GlobalTheory.speh_quotient_isL
+   SiegelThetaTransformation.LevelMapsRankZero                            12         12.1        568             5.4
+     GlobalTheory.LevelMapsAnyRank.levelMaps_rank_zero
+
+
+
+checkers accepted this export. We have yet to check if the six declarations, for which the memory limit
+was reached, were actually used in the proofs of the five target theorems (Section 9).
+
+One run’s verdict. Job 18554 made the result a single run’s verdict. Its profile gives each replay
+process a 128 GiB limit and lets a module that exceeds it fall back to the exported view, recording the
+view per module in the evidence (commit 9578bea). The Gate replayed 70,411 modules against the
+private view and seven against the exported view, the six of Table 7 and one more that exceeded the
+lower limit, and decided passed in 8 h 39 min, every required row, con-ron and nanoda accepting all
+five targets; the logical ledger of every target is the three standard axioms and the execution ledger is
+empty; the certificate re-verifies and is unsigned. Figure 3 shows where the time went. No lean4lean
+result is reported for the RH development: it never finished in jobs 16762 and 16788 and is not in the
+profile of job 18554. No checker rejected a target in job 18554.
+
+                                                                                             8 h 39 min in all
+
+       build   export    index      replay, con-leche             nanoda, with con-ron beside it
+
+       29 min 43 min    64 min           112 min                                271 min
+
+Figure 3: Where the time of job 18554 went, from its step logs. Build, export, index (with the specification’s
+own steps, the initializer scan and the adapters, about one minute) and nanoda are measured steps. The block
+marked 112 minutes is the rest of the job drawn in one piece: mostly the kernel replay with its fallback, beside
+con-leche (70 minutes), plus the staging at the start, the ledger audit and the decision.
+
+
+
+What this establishes, and in which words. Every module of the RH development’s import
+closure has been replayed under Lean’s kernel: all but seven against the private view, the more
+demanding check and the one that both GRH editions passed; those seven against the exported view,
+the check the module system defines and the compiler performed; and three independent kernels
+accepted the whole export, in 36 minutes to four and a half hours. We are not aware of an earlier
+report of the underlying observation: for a development that uses the module system, a re-checker that
+offers only the private view can fail for lack of memory on proofs that every other check accepts.
+
+
+
+
+                                                        17
+7.5   Meaning of the verdict
+A passed on a GRH edition says: under Mathlib 56a00585 and Lean 4.35.0, the candidate files build
+in the sandbox, every module of the import closure replays under Lean’s kernel, four independent
+kernels accept the export and the paranoid replay accepts the closure, the five theorems exist with the
+statements of the protected Statements.lean, no definition in the specification’s closure is a hole, the
+protected files were not touched, the axioms are the three standard ones, and no theorem reaches an
+execution boundary; the policy program read that record and said passed, and the certificate records
+all of it. It does not say that Statements.lean states the Riemann Hypothesis (for the first target
+Section 7.1 shows that it is Mathlib’s definition), that the mathematics is new, or that the Gate found
+anything the proofs’ authors did not know. The comparator head-to-head was not run on this cluster,
+which does not provide bubblewrap. On the RH development the Gate said passed once, in job 18554,
+and that verdict must be read with its profile: seven modules were judged against the exported view of
+their imports only, which the profile permits and the evidence records module by module, and the profile
+leaves out lean4lean and the whole-closure paranoid replay. The verdict concerns this formalization
+at commit 91b2735 under this profile; it does not make the Gate a judge of the mathematics, and
+whether the five target statements say what their names promise is for the reader to judge, as it is for
+GRH. Two questions a reader may ask deserve direct answers. First, the exported view suffices for
+the soundness of the proof terms: a term that is well typed when the bodies of imported definitions
+are hidden remains well typed when they are visible, since further unfolding only adds definitional
+equalities, and every import’s own bodies were checked in that import’s replay. The private view
+reaches the same judgment by a longer route; the Gate uses it where it finishes because it is the route
+Lean’s reference re-checker takes. Second, the two checks omitted from the profile of job 18554 are
+additional, independent confirmations, not additional coverage: every module of the import closure
+was replayed by Lean’s kernel, and the export, which holds every declaration the five targets depend
+on with every body visible, was accepted by three independent kernels, one of them formally verified.
+What the run establishes is therefore that the five statements of the protected specification have proofs
+accepted by Lean’s kernel and by con-leche, con-ron and nanoda from the three standard axioms,
+with no execution boundary. The first of these, the statement of the theorem riemannHypothesis in
+the development’s protected Challenge.lean, is Mathlib’s own definition RiemannHypothesis (the
+development’s pinned Mathlib, commit 31ce06ea). Whether that definition expresses the Riemann
+Hypothesis of the literature is a judgment about Mathlib, which the Gate does not make.
+
+
+8     Related work
+Lean’s own replay checker (leanchecker, bundled since 4.28), lean4lean [10], nanoda [11] and con-
+leche [12] provide the checking implementations, and lean4export [13] the export format they share;
+Comparator [3] binds candidate statements and permitted axioms to a trusted challenge; Lean 4.35
+integrates sandboxed checking, lake check and lake comparator, and a --paranoid set of five
+bundled checkers [2]. QED_LEAF uses these and claims nothing for the validation pipeline itself. Its
+hypothesis is that the layer above it, a proved three-valued policy, the audit of the specification’s own
+closure, the separate execution ledger, the protected-first evidence order, declared trust, attestation
+and reviewer binding, prevents acceptances the baseline permits; Section 6.3 measured it on 23
+fixtures, as preregistered. Section 7.4 adds an observation about leanchecker’s per-module replay on a
+development that uses Lean’s module system: the view of the imports it replays against is not the one
+the compiler checked against, and the difference decides whether six modules of the RH development
+can be re-checked on a 1.5 TB node at all.
+    For statement fidelity, BEq [4] and BEq+ [5] prove each statement from the other with restricted tac-
+tics; FormalRx [6] is a diagnostic benchmark with a 28-category error taxonomy, and its counterexample-
+carrying variant [7] requires every misalignment diagnosis to come with a Lean-checkable witness;
+benchmark-defect audits [8] and paraphrase studies [9] motivate separating acceptance from fidelity.
+The restricted method here is an instance of this family, distinguished only by its deliberate exclusion
+of arithmetic and its six-way relation; what could be distinctive is a certificate-grounded, held-out
+evaluation of such methods with abstention and clustering reported, which is specified and not yet run.
+
+                                                   18
+Mutation testing [17] and the in-toto [18], SLSA [19] and DSSE [20] mechanisms are established; their
+application to a Lean-specific operation graph is engineering, and no priority claim is made. Every
+reference was checked against its publisher or repository record when it was added; the survey follows
+the tools the Gate builds on and the benchmarks its pilot is measured against, and makes no claim of
+completeness.
+
+
+9     Discussion and limitations
+    • Premises. Our proofs establish properties of the Gate’s decision for a given set of inputs. If an
+      input is wrong, the Gate may reach the wrong decision. This can happen, e.g., if the specification
+      does not express the claim intended by the author. Checking the digest of a dependency shows
+      that the Gate used the approved version. That version may still contain errors or malicious code.
+      Several checkers may also use the same export or runtime, or rely on the same assumptions. We
+      report where their results agree, but this agreement alone gives no probability that the result is
+      correct. The pinned dependencies prevent substitution, but do not guarantee correctness.
+
+    • Containment. Landlock only restricts writes (on Linux), not reads; a candidate can read files the
+      Gate’s user can read. There is no macOS backend.
+
+    • Handling checker disagreement. If checkers disagree, the Gate never returns passed. It returns
+      failed if an authoritative checker decides to reject, otherwise inconclusive. A stricter policy could
+      return inconclusive whenever any disagreement exists. This is a one-line change in the policy and
+      should be chosen explicitly in the profile.
+
+    • Exact match of specification. The specification must match the submitted statement exactly. The
+      result unknown is emitted if the method could not decide whether two statements are equivalent.
+
+    • Reproduction. The results come from several commits. All large runs used the same cluster, and
+      their certificates are unsigned; the runs have not been repeated independently.
+
+    • Attack catalog. The 23 cases were written by the authors of the Gate, and three of them changed
+      the Gate while they were being written (Section 6.1). The catalog shows that the Gate handles
+      the attacks we thought of. It does not measure how the Gate fares against an independent
+      adversary.
+
+    • More tests. A held-out confirmatory study is specified in the repository in
+
+            docs/preregistration/confirmatory-study.md,
+
+      with Lean 4.35 baselines, 200 independently selected statements with certified labels, and an
+      extended attack catalog with one-safeguard-at-a-time ablations. It has not been run yet.
+
+    • The RH case study. In the main RH run, seven modules reached the 128 GiB limit for replay
+      with the private import view. Lean’s kernel accepted these modules with the exported view and
+      completed the check of all 70,418 modules. In separate runs, six of the seven reached a higher
+      limit of 1.2 TiB per process with the private view. The cause is not yet identified: we have not
+      determined which imported definitions the kernel unfolds in the private view, and the memory
+      figures for that view are lower bounds.
+
+Future work. We plan to make the large-scale runs fully reproducible and to perform at least one
+run outside this project. We examined six of these seven modules in separate runs on nodes with
+1.5 TB of memory. With the private view, each process reached its 1.2 TiB limit before the check
+finished. With the exported view, the kernel accepted the same proofs. By the time each affected
+module finished, its process had used at most 5.7 GiB (about 6.1 GB). We plan to investigate why the
+private view used so much memory. We will also check which of the six affected declarations occur in
+the export of the five target theorems, since Lean checks every declaration of an imported module,
+including those that none of the five targets use.
+
+                                                    19
+10     Conclusion
+Lean was originally intended as a theorem prover and programming language and not as a complete
+system to check proofs from untrusted third parties.
+    QED_LEAF is a tool on top of Lean, which automates work that would otherwise be performed
+by a human. A specification, protected by a digest, ensures that the proof establishes the approved
+statement. Its release decision is based on the protected specification and a predefined profile. The
+profile defines the targets that must be present in the candidate code and which must match exactly
+those in the protected specification. The protection by a digest prevents the candidate code from
+changing the approved goal (intentionally or accidentally) during its build process. A tool manifest
+(also protected by a digest) names the tools to be used in the sandbox.
+    A snapshot of the candidate is taken, explicitly excluding build artifacts and candidate-supplied
+pins. Before building the candidate code, the protected specification is built, and its output is hashed
+and exported. After the sandboxed build of the candidate, using the allowed tools, the exported digests
+are checked, to detect modification. Properties of the Gate’s decision function, which is written in
+Lean, are described by 20 theorems.
+    On a catalog of 23 fixtures QED_LEAF rejects or refuses every attack, with six independent
+checkers recorded live and a preregistered head-to-head against lake comparator matched cell for cell.
+Two of the three legitimate candidates passed with the supplied profile. The third passed after we
+raised the export size limit and allowed the axiom introduced by the compiled certificate checker for
+that theorem.
+    As a case study on a large scale, both editions of a GRH development passed on one node in two
+and four hours, and on the 59,238-file Riemann Hypothesis development one run of the Gate passed
+in under nine hours: three independent kernels accept the whole export, Lean’s kernel replays every
+module of the closure, seven of them against the exported view of their imports because against the
+private view, the one Lean’s reference re-checker uses, they exceed the memory limit, and nothing is
+rejected. The Gate checked all 70,418 modules in 8 h 39 min. Seven modules reached the 128 GiB limit
+per process with the private view of their imports. Lean’s kernel accepted all seven with the exported
+view. The limit is the re-checker’s on module-system developments, not the proof’s.
+    The preliminary results of our pilot demonstrate certain selected behaviors. We have already
+drafted additional experiments to assess the robustness of the system more systematically and provide
+stronger evidence.
+
+Disclosure. The software was developed with the assistance of an AI coding assistant (Anthropic’s
+Claude, used through Claude Code), which wrote and revised code, tests, cluster scripts and text
+under the authors’ direction and helped to analyze the records of the runs. The text of this paper
+was written with the help of Anthropic’s Claude, OpenAI’s ChatGPT 6.2, and xAI’s Grok 4.7. Every
+number reported here comes from a recorded run named in Appendix A; no verdict depends on the
+assistant, since verdicts are produced by the pinned tools and the policy executable. The authors are
+responsible for the content.
+
+Availability. The implementation, the profiles and the red-team catalog are public under the
+Apache 2.0 license at https://github.com/vaibhav-baj/QED_LEAF, commit 18af10a; the Slurm
+runbook of the cluster runs is scripts/hpc/README.md in the same repository. The commits, the CI
+run and the cluster jobs behind every number are listed in Appendix A; the developments judged in
+Section 7 are public at the commits cited.
+
+
+Acknowledgements
+The authors acknowledge computing time on the compute cluster of the Faculty of Mathematics
+and Computer Science of Technische Universität Bergakademie Freiberg, operated by the computing
+center (URZ) and funded by the Deutsche Forschungsgemeinschaft (DFG) under DFG grant number
+553406827.
+
+
+                                                  20
+A      Provenance of the reported results
+    • Fidelity benchmark: branch statement-fidelity, Lean runs of commit a077dfc, re-scored in
+      commit 2b1cd43; results in examples/fidelity-bench/results/.
+
+    • Red-team catalog (Table 2), kernel agreement (Section 6.2), the comparator head-to-head
+      (Table 3), the stage profile and the test counts: CI run 46279372503 of commit b68295f.
+      The red-team durations are the test timestamps of the 4.35.0 job’s log; the predictions
+      are docs/preregistration/comparator-head-to-head.md (addendum for r24 of 25 Novem-
+      ber 2026). Earlier rounds: runs 38420946511, 38427815183, 39030664182 and 40250000571; run
+      38807635347 is not a measurement (an address-space limit under which Lean cannot create its
+      threads crashed every cell, the honest control included). Reports: docs/milestones/M9.md to
+      M12.md.
+
+    • Results at scale (Section 7): Slurm jobs 14446, 14592, 14598, 14608, 16761, 16762, 16788
+      and 18554 (Riemann Hypothesis; results under results/<job> on the cluster’s scratch; job
+      18554’s evidence and certificate f5907947 in results/18554, commit 4b9326c), 17841–17846
+      (the six shards alone, private view) and 17878 (the six, exported view), 16765 and 16766 (the
+      GRH editions; archives qedleaf-grhc-16765.tgz and qedleaf-grh-16766.tgz with summary,
+      evidence, certificate, step logs, pinned profile and protected specification), on branch lean-4.37
+      at commits f33762a, 01c1846, b68295f (16788), 53f2881 (17841–17846) and 914aa91 (17878).
+      The rfl check of the GRH editions’ RiemannZetaZerosOnLine against Mathlib 56a00585: login
+      node, 29 November 2026. The six heavy files were inspected on the local copy of the candidate
+      on 30 November 2026, and the candidate’s lines and bytes were counted on that copy on
+      2 December 2026 (14,328,682 lines, 951,469,402 bytes).
+
+    • Kept on the main branch of the public repository and not printed here: the protocol of the
+      confirmatory study (docs/preregistration/confirmatory-study.md); the full tables of the
+      fidelity pilot, the targeted checks and probes, the policy’s types and theorem statements, and an
+      abbreviated profile and evidence record (docs/paper/supplement.md).
+
+The numbers above come from the commits named, on three branches of the development repository,
+and have not been regenerated from a single merged commit. That repository is not public; its
+commit and CI run ids are given so that the authors’ records can be matched to them. The public
+repository holds the latest of the commits, 4b9326c, as its commit 18af10a, together with the Slurm
+runbook (scripts/hpc/README.md). The CI run’s logs with the kernel-agreement and baseline
+records, job 18554’s evidence and certificate, and the archives of jobs 16765 and 16766 are attached to
+that repository’s release paper-2026-12.
+
+
+References
+ [1] L. de Moura and S. Ullrich. The Lean 4 theorem prover and programming language. In Automated Deduction –
+     CADE 28, LNCS 12699, pp. 625–635. Springer, 2021.
+ [2] Lean FRO and the Lean community. Lean 4.35.0 release notes (12 October 2026). In The Lean Language Reference.
+     https://lean-lang.org/doc/reference/latest/releases/v4.35.0/, accessed 15 October 2026.
+ [3] Lean FRO. Comparator: a trustworthy judge for Lean proofs. Software, https://github.com/leanprover/
+     comparator, accessed 13 October 2026.
+ [4] Q. Liu, X. Zheng, X. Lu, Q. Cao and J. Yan. Rethinking and improving autoformalization: towards a faithful metric
+     and a dependency retrieval-based approach. In International Conference on Learning Representations (ICLR), 2025.
+ [5] A. Poiroux, G. Weiss, V. Kunčak and A. Bosselut. Reliable evaluation and benchmarks for statement autoformaliza-
+     tion. In Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP), ACL
+     Anthology 2025.emnlp-main.907, 2025. arXiv:2406.07222.
+ [6] H. Wang, B. Huang, Y. Wan, X. Zhu, X. Liu, Y. Huang and Z. Guo. FormalRx: rectify and examine semantic
+     failures in autoformalization. In International Conference on Machine Learning (ICML), 2026. arXiv:2607.04655.
+
+
+
+
+                                                         21
+ [7] J. Z. Yang and S. Osorio. Counterexample-carrying FormalRx: Lean-checkable witnesses for autoformalization
+     misalignment. In 3rd AI for Math Workshop (AI4Math) at ICML 2026. https://openreview.net/forum?id=
+     OknxQMSpnn
+ [8] P. S. Ammanamanchi, S. Bhat and S. Biderman. Faults in our formal benchmarking: dataset defects and evaluation
+     failures in Lean theorem proving. In International Conference on Machine Learning (ICML), PMLR 306, pp. 2431–
+     2462, 2026. arXiv:2606.29493.
+ [9] W. Feng, E. Lou and A. Sharma. Characterizing paraphrase-induced failures in Lean 4 autoformalization.
+     arXiv:2604.23135, 2026.
+[10] M. Carneiro. Lean4Lean: verifying a typechecker for Lean, in Lean. In 31st International Conference on
+     Types for Proofs and Programs (TYPES 2025), LIPIcs 384, pp. 2:1–2:23. Schloss Dagstuhl, 2026. DOI
+     10.4230/LIPIcs.TYPES.2025.2.
+[11] ammkrn. nanoda_lib: a type checker for the Lean 4 programming language and theorem prover. Software,
+     https://github.com/ammkrn/nanoda_lib, commit 7357334, accessed 13 October 2026.
+[12] J. Breitner (Lean FRO). con-leche: a verified checker for Lean 4 export streams. Software, https://github.com/
+     leanprover/con-leche, commit c431b1ca, accessed 13 October 2026.
+[13] Lean FRO. lean4export. Software, https://github.com/leanprover/lean4export, commit 15f6055, accessed 13
+     October 2026.
+[14] Lean FRO. con-ron: a Rust port of con-leche. Software, Apache 2.0, https://github.com/leanprover/con-ron,
+     accessed 30 November 2026.
+[15] J. Breitner. lean-inductive-models: validation of Lean’s inductive types against an extensional model. Software,
+     Apache 2.0, https://github.com/nomeata/lean-inductive-models, commit 86caadd, accessed 30 November 2026.
+[16] The mathlib Community. The Lean mathematical library. In Proceedings of the 9th ACM SIGPLAN International
+     Conference on Certified Programs and Proofs (CPP 2020), pp. 367–381. ACM, 2020. DOI 10.1145/3372885.3373824.
+[17] R. A. DeMillo, R. J. Lipton and F. G. Sayward. Hints on test data selection: help for the practicing programmer.
+     IEEE Computer 11(4), 1978.
+[18] S. Torres-Arias, H. Afzali, T. K. Kuppusamy, R. Curtmola and J. Cappos. in-toto: providing farm-to-table guarantees
+     for bits and bytes. In USENIX Security, 2019.
+[19] Supply-chain Levels for Software Artifacts (SLSA), provenance v1. https://slsa.dev/spec/v1.0/provenance
+[20] Dead Simple Signing Envelope (DSSE). https://github.com/secure-systems-lab/dsse
+[21] leanprover-community. riemann-hypothesis: a Lean 4 formalization of the Riemann Hypothesis. Software, https:
+     //github.com/leanprover-community/riemann-hypothesis, commit 91b27353, accessed 25 November 2026.
+[22] Lean FRO and the Mathlib Initiative. Lean verification of the Riemann Hypothesis. Joint statement, 21 November
+     2026. https://leanprover-community.github.io/blog/posts/riemann-hypothesis/, accessed 2 December 2026.
+[23] L. Sernau. grh-lean: the generalized Riemann Hypothesis for Dirichlet L-functions in Lean 4, compact and readable
+     editions. Software, Apache 2.0, https://github.com/lsernau/grh-lean, commit 72fead10, accessed 29 November
+     2026.
+[24] The mathlib Community. RiemannHypothesis, in Mathlib/NumberTheory/LSeries/RiemannZeta.lean of Mathlib,
+     commit 56a00585, accessed 29 November 2026. https://github.com/leanprover-community/mathlib4
+
+
+
+
+                                                          22
+
