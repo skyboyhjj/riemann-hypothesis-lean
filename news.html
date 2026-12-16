@@ -43,7 +43,17 @@
       <div class="timeline">
         <div class="timeline-item">
           <div class="timeline-date">2026-12-14</div>
-          <h4>Sutherland 独立核验：Alpöge 12-07 全部 41 条数论声明通过 Lean 检查<span class="tag-new">新</span></h4>
+          <h4>Lean v4.37.0 稳定版正式发布<span class="tag-new">新</span></h4>
+          <p>Lean 官方发布 <a href="https://github.com/leanprover/lean4/releases/tag/v4.37.0">v4.37.0</a> 稳定版（commit <code>8ace68f1</code>，<code>prerelease:false</code>），发布 2026-12-14 21:29 UTC（北京 12-15 05:29）；上一稳定版 v4.36.0（11-16），4.37.0-rc2 为 12-02。release notes 见 <a href="https://lean-lang.org/doc/reference/latest/releases/v4.37.0/">lean-lang.org</a>。本项目 RH/GRH 证明仍锁定 <code>v4.33.1</code>，此更新不影响复现前提。</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">2026-12-14</div>
+          <h4>Meta 开源「code-proof」三仓库：用 Lean 4 证明代码正确性</h4>
+          <p>Meta Superintelligence Labs 发布三仓库（均基于 Lean 4.35.0）：<a href="https://github.com/facebookresearch/code-proof">code-proof</a>（agent 技能，breeze 找 bug / flight 多函数 / cert 证明 C 无未定义行为）、<a href="https://github.com/facebookresearch/proofcert">ProofCert</a>（CompCert 3.17 <code>Csem</code> 移植的 C 验证器）、<a href="https://github.com/facebookresearch/leanified-hoare-logic">Leanified Hoare Logic</a>（<a href="https://arxiv.org/abs/2612.19763">arXiv:2612.19763</a>）。本站实测坐实：三仓库 commit <code>cfc4616</code>/<code>f1eefd7</code>/<code>1cd8c69</code>，.lean 文件 877/239/1384、总行 185,070/70,642/77,917；真实 axiom 声明仅 LHL 1 条（<code>trustMe : False</code>，对抗性测试假公理，非缺陷），另 2 仓库 0 条。license 为 Apache-2.0/LGPL-2.1 混合 + 非标准「不得训练 ML 模型」条款（GitHub 判 <code>NOASSERTION</code>）。属 Lean 生态动态，本站仅记录、不背书。</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">2026-12-14</div>
+          <h4>Sutherland 独立核验：Alpöge 12-07 全部 41 条数论声明通过 Lean 检查</h4>
           <p>MIT 数学家 Andrew Sutherland 于 12-14（16:28 UTC）完成对 Alpöge 12-07 发布的 41 条数论声明（<code>statements_only.tar.gz</code>，sha256 <code>8320c39d…</code>）的独立核验：12-12 收到的 15 个 Lean 项目共 <strong>100,327 模块、14,577,554 行</strong>（在 Mathlib 之上），<strong>41/41 全部通过、无一失败</strong>，每条仅依赖 Lean 三条标准公理（<code>propext</code>/<code>Classical.choice</code>/<code>Quot.sound</code>）、内核接受。本站实测坐实：声明包 41 个 <code>.lean</code> 文件、完整 sha256 <code>8320c39d8c43ba74d…</code>，声明文件为 <code>sorry</code> 占位（证明在 15 项目里），ERH（第 20 条）与 abc（第 1 条）声明语义为标准形式。边界（Sutherland 自述）：核验的是「Lean 接受这些证明」，<strong>陈述语义是否正确另说</strong>；部分检查器触到自身限制但未拒绝。核验页见 <a href="https://math.mit.edu/~drew/alpoge-anon-claude/">math.mit.edu/~drew/alpoge-anon-claude</a>。</p>
         </div>
         <div class="timeline-item">
@@ -188,7 +198,7 @@
       <h2>Lean 生态动态</h2>
       <h3>版本</h3>
       <ul>
-        <li>最新 <a href="https://lean-lang.org/doc/reference/latest/releases/">Lean 4.37.0-rc1（2026-11-18）</a>；本证明锁定 <code>v4.33.1</code>（2026-08-21）。</li>
+        <li>最新 <a href="https://lean-lang.org/doc/reference/latest/releases/">Lean 4.37.0（2026-12-14）</a>；本证明锁定 <code>v4.33.1</code>（2026-08-21）。</li>
         <li>Mathlib 已有下游模块因 4.37.0-rc1 的 <code>Set</code>/<code>Finset</code> 简化 commit 而构建失败——升级需谨慎。</li>
       </ul>
       <h3>内核漏洞危机（2026-07，关键背景）</h3>
@@ -215,7 +225,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 最新动态</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2026-12-15 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2026-12-16 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
   </footer>
 </body>
 </html>
