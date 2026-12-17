@@ -42,13 +42,18 @@
       </blockquote>
       <div class="timeline">
         <div class="timeline-item">
+          <div class="timeline-date">2026-12-16</div>
+          <h4>Sutherland 八内核核验 Alpöge 仓库 62 条「进一步定理」中的 60 条<span class="tag-new">新</span></h4>
+          <p>MIT 数学家 Andrew Sutherland 于 12-16（页面标注 15:38 UTC，北京 12-16 23:38）对 Alpöge–Anonymous–Claude 仓库 README 所列 62 条「未由作者作为结果宣布」的进一步定理中的 60 条，执行与 12-14 已发布 41 条声明同规格的八内核核验：con-leche / con-ron <code>--compare</code>、Lean 默认内核（v4.36.0 <code>leanchecker --from-export</code>）、paranoid 内核（<code>leanchecker-paranoid</code>）、nanoda、bundled con-leche/con-ron、<code>lake comparator</code>，<strong>480 项（60×8）检查全部通过</strong>、仅依赖三条标准公理（<code>propext</code>/<code>Classical.choice</code>/<code>Quot.sound</code>）。边界（Sutherland 自述）：这 60 条的「Statement」由 Sutherland 版从源码定义复制改写（每条 19–210 行），<strong>「以何名义陈述」由 Sutherland 选定、非作者</strong>；另 2 条（两条 Artin L 函数的条件形式）因需约 1500 行定义，本版仅核验其无条件形式；3 条（DynamicalHeightGap / UniformPreperiodicPoints / UniformSmallPoints）的 <code>lake comparator</code> 首跑因 nanoda 线程栈溢出 exit 1，改用单线程复跑后通过（计第二跑）。核验页见 <a href="https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html">math.mit.edu/~drew/alpoge-anon-claude/further</a>。</p>
+        </div>
+        <div class="timeline-item">
           <div class="timeline-date">2026-12-14</div>
-          <h4>Lean v4.37.0 稳定版正式发布<span class="tag-new">新</span></h4>
+          <h4>Lean v4.37.0 稳定版正式发布</h4>
           <p>Lean 官方发布 <a href="https://github.com/leanprover/lean4/releases/tag/v4.37.0">v4.37.0</a> 稳定版（commit <code>8ace68f1</code>，<code>prerelease:false</code>），发布 2026-12-14 21:29 UTC（北京 12-15 05:29）；上一稳定版 v4.36.0（11-16），4.37.0-rc2 为 12-02。release notes 见 <a href="https://lean-lang.org/doc/reference/latest/releases/v4.37.0/">lean-lang.org</a>。本项目 RH/GRH 证明仍锁定 <code>v4.33.1</code>，此更新不影响复现前提。</p>
         </div>
         <div class="timeline-item">
           <div class="timeline-date">2026-12-14</div>
-          <h4>Meta 开源「code-proof」三仓库：用 Lean 4 证明代码正确性<span class="tag-new">新</span></h4>
+          <h4>Meta 开源「code-proof」三仓库：用 Lean 4 证明代码正确性</h4>
           <p>Meta Superintelligence Labs 发布三仓库（均基于 Lean 4.35.0）：<a href="https://github.com/facebookresearch/code-proof">code-proof</a>（agent 技能，breeze 找 bug / flight 多函数 / cert 证明 C 无未定义行为）、<a href="https://github.com/facebookresearch/proofcert">ProofCert</a>（CompCert 3.17 <code>Csem</code> 移植的 C 验证器）、<a href="https://github.com/facebookresearch/leanified-hoare-logic">Leanified Hoare Logic</a>（<a href="https://arxiv.org/abs/2612.19763">arXiv:2612.19763</a>）。本站实测坐实：三仓库 commit <code>cfc4616</code>/<code>f1eefd7</code>/<code>1cd8c69</code>，.lean 文件 877/239/1384、总行 185,070/70,642/77,917；真实 axiom 声明仅 LHL 1 条（<code>trustMe : False</code>，对抗性测试假公理，非缺陷），另 2 仓库 0 条。license 为 Apache-2.0/LGPL-2.1 混合 + 非标准「不得训练 ML 模型」条款（GitHub 判 <code>NOASSERTION</code>）。属 Lean 生态动态，本站仅记录、不背书。</p>
         </div>
         <div class="timeline-item">
@@ -225,7 +230,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 最新动态</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2026-12-16 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2026-12-17 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
   </footer>
 </body>
 </html>
