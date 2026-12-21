@@ -42,8 +42,28 @@
       </blockquote>
       <div class="timeline">
         <div class="timeline-item">
+          <div class="timeline-date">2026-12-19</div>
+          <h4>Lean v4.38.0-rc2 发布<span class="tag-new">新</span></h4>
+          <p>Lean 官方发布 4.38 系列最新 release candidate <code>v4.38.0-rc2</code>（commit <code>f0762daa</code>，<code>prerelease:true</code>，发布 2026-12-19 02:06 UTC / 北京 10:06）；4.38 系列含内核逻辑改造（η 归约 / 证明无关性 / 层级比较）。release notes 见 <a href="https://lean-lang.org/doc/reference/latest/releases/">lean-lang.org</a>。本项目 RH/GRH 证明仍锁 <code>v4.33.1</code>，不受影响。</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">2026-12-18</div>
+          <h4>Mathlib 新增 Carmichael 数的 decide / #eval / norm_num（#43965）</h4>
+          <p><code>feat(NumberTheory)</code>（commit <code>3b07e523</code>，Yaël Dillies，2026-12-18 07:08 UTC）为 Carmichael 数提供高效 decidability 实例与 <code>norm_num</code> 扩展，可「计算高效地」证 <code>561</code> 为最小 Carmichael 数；commit 标注 Claude Opus 5.1 辅助生成（来自 FormalConjectures）。见 <a href="https://github.com/leanprover-community/mathlib4/commit/3b07e5235b82bdc3bdd3ba8d83a603e1f25eb19e">commit</a>。</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">2026-12-18</div>
+          <h4>Mathlib 工具链升至 v4.38.0-rc1（#47513）</h4>
+          <p><code>chore: bump toolchain to v4.38.0-rc1</code>（commit <code>59eeb892</code>，Garmelon，2026-12-18 01:59 UTC），据 <a href="https://mathlib-changelog.org/v4/changelog/2">mathlib-changelog</a> 改动 98 文件 / 4 定理 / 2 定义，Mathlib 正式跟进 4.38 工具链。</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">2026-12-17</div>
+          <h4>Lean v4.37.1 补丁版发布</h4>
+          <p>4.37.0 稳定版后的修复补丁 <code>v4.37.1</code>（commit <code>6be762c4</code>，<code>prerelease:false</code>，发布 2026-12-17 13:52 UTC / 北京 21:52）。release notes 见 <a href="https://lean-lang.org/doc/reference/latest/releases/">lean-lang.org</a>。</p>
+        </div>
+        <div class="timeline-item">
           <div class="timeline-date">2026-12-16</div>
-          <h4>Sutherland 八内核核验 Alpöge 仓库 62 条「进一步定理」中的 60 条<span class="tag-new">新</span></h4>
+          <h4>Sutherland 八内核核验 Alpöge 仓库 62 条「进一步定理」中的 60 条</h4>
           <p>MIT 数学家 Andrew Sutherland 于 12-16（页面标注 15:38 UTC，北京 12-16 23:38）对 Alpöge–Anonymous–Claude 仓库 README 所列 62 条「未由作者作为结果宣布」的进一步定理中的 60 条，执行与 12-14 已发布 41 条声明同规格的八内核核验：con-leche / con-ron <code>--compare</code>、Lean 默认内核（v4.36.0 <code>leanchecker --from-export</code>）、paranoid 内核（<code>leanchecker-paranoid</code>）、nanoda、bundled con-leche/con-ron、<code>lake comparator</code>，<strong>480 项（60×8）检查全部通过</strong>、仅依赖三条标准公理（<code>propext</code>/<code>Classical.choice</code>/<code>Quot.sound</code>）。边界（Sutherland 自述）：这 60 条的「Statement」由 Sutherland 版从源码定义复制改写（每条 19–210 行），<strong>「以何名义陈述」由 Sutherland 选定、非作者</strong>；另 2 条（两条 Artin L 函数的条件形式）因需约 1500 行定义，本版仅核验其无条件形式；3 条（DynamicalHeightGap / UniformPreperiodicPoints / UniformSmallPoints）的 <code>lake comparator</code> 首跑因 nanoda 线程栈溢出 exit 1，改用单线程复跑后通过（计第二跑）。核验页见 <a href="https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html">math.mit.edu/~drew/alpoge-anon-claude/further</a>。</p>
         </div>
         <div class="timeline-item">
@@ -230,7 +250,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 最新动态</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2026-12-17 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2026-12-21 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
   </footer>
 </body>
 </html>
