@@ -34,7 +34,7 @@
     <section>
       <h2>当前数据版本</h2>
       <div class="stat-grid">
-        <div class="stat-card"><div class="stat-value">v29</div><div class="stat-label">数据版本</div></div>
+        <div class="stat-card"><div class="stat-value">v30</div><div class="stat-label">数据版本</div></div>
         <div class="stat-card"><div class="stat-value">2026-12-24</div><div class="stat-label">最近修订</div></div>
         <div class="stat-card"><div class="stat-value">全文口径</div><div class="stat-label">读文件范围</div></div>
       </div>
@@ -46,6 +46,14 @@
 
     <section>
       <h2>修订台账</h2>
+
+      <h3>第三十二轮 · 对比读解新增「重做的边界：实现层标注派生」（2026-12-24）</h3>
+      <p style="font-size:13px;color:var(--ink-soft)">证据：<code>verification/01-readings/读解_ShortGRH_规范化theta泛函.md</code> · 源码 <code>raw.githubusercontent.com/TauCetiProject/TauCeti/main</code> 逐文件抓取（9 文件，字节数记录于读解附录）；<code>umbrellas/GRH.toml</code> 原文 grep；ShortGRH 当次核对 STATUS to_sha <code>acc4df3b</code></p>
+      <table>
+        <tr><th>页面</th><th>改动</th><th>说明</th></tr>
+        <tr><td>对比读解</td><td>新增第五节「『重做』的边界：实现层标注派生」；原「五、跟踪」顺延为「六」</td><td>抽查 9 个 ShortGRH 相关源文件，9/9 在 Provenance 段标注源自 <code>leanprover-community/riemann-hypothesis</code>（descended from <code>lsernau/grh-lean</code>）；措辞分 <code>Ported from</code> / <code>Adapted from</code> / <code>Compare</code> 三档，均指名声明 + commit + license，至少一处声明独立推导。据此把「重做」口径区分为「roadmap 新写」与「基础设施派生并标注」</td></tr>
+        <tr><td>全站</td><td>footer 数据版本 → v30 · 2026-12-24</td><td>版本统一；<b>并修正上一轮（v29）遗留的 8 页 footer 未同步问题</b>（第三十一轮台账已写「全站 footer → v29」，实测 8 页仍为 v28 · 2026-12-21）</td></tr>
+      </table>
 
       <h3>第三十一轮 · 最新动态收录 Anthropic × David Jordan 量子拓扑 Lean 4 库（2026-12-24）</h3>
       <p style="font-size:13px;color:var(--ink-soft)">证据：<code>verification/01-readings/读解_DavidJordan量子拓扑GoldenLibrary_核实.md</code> · GitHub API 实测仓库元数据 / commit SHA / license；<code>git ls-remote</code> 锁定 HEAD；raw README / audit 全文核对规模数字与公理口径</p>
@@ -373,7 +381,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 修订记录</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v29 · 2026-12-24</p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v30 · 2026-12-24</p>
   </footer>
 </body>
 </html>

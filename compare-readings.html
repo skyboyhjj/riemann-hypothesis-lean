@@ -86,7 +86,21 @@
     </section>
 
     <section>
-      <h2>五、跟踪</h2>
+      <h2>五、「重做」的边界：实现层标注了派生</h2>
+      <p class="cmp-note">第二节说的是 <b>roadmap（人读账）</b>把 grh-lean 的目录名重排到了数学对象上。源码层还有另一件事必须说清：<b>重做路线的实现文件，在 Provenance 段逐条标注了它对应的上游声明</b>。2026-12-24 抽查 9 个 ShortGRH 相关源文件，<b>9 / 9</b> 均带这类溯源。</p>
+      <table>
+        <tr><th>措辞分档</th><th>含义</th><th>示例文件</th></tr>
+        <tr><td><code>Ported from</code></td><td>移植：结构与论证沿用</td><td><code>SpaceOfData/RationalInvariance.lean</code></td></tr>
+        <tr><td><code>Adapted from</code></td><td>改写：沿用结构，改参数化或作推广</td><td><code>SpaceOfData/CanonicalTheta.lean</code></td></tr>
+        <tr><td><code>Compare</code></td><td>仅作对照，并明说本处推广了什么</td><td><code>IsotropicSplitting/WittOrbit.lean</code>（任意域 / 任意 rank）</td></tr>
+      </table>
+      <p class="cmp-note">溯源都指名到具体声明（如 <code>New.Space.theta_move</code>）、给到 commit（<code>bc0e48a9c6</code> / <code>72fead1</code>）、并标 Apache 2.0 与 <code>Copyright 2026 Anthropic, PBC</code>；至少一处另写「本处推导独立完成」（<code>MovedFrame.lean</code>）。<b>这是可审计的做法</b>，比静默重写诚实得多。</p>
+      <p class="cmp-note">但它要求我们把「重做」这个词说准。<code>umbrellas/GRH.toml</code> 原话是 <code>the formal Lean proof is not to be copied</code>——指的是<b>不要照抄那份证明</b>；而实测显示 <b>Weil 表示 / theta 核这一层基础设施是派生的</b>（派生 + 推广 + 逐条标注）。准确的说法是：<b>roadmap 是新写的，基础设施层是派生并标注的</b>，两者不能混为一谈，也不能只引 <code>GRH.toml</code> 那一句就下结论。</p>
+      <p class="cmp-note">源码级读解（含行号、假设清单、9 文件抽样表与不实清单）：<a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_ShortGRH_规范化theta泛函.md" target="_blank">读解_ShortGRH_规范化theta泛函</a>。</p>
+    </section>
+
+    <section>
+      <h2>六、跟踪</h2>
       <p class="cmp-note">本页对照的基础数据来自 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_TauCeti与ShortGRH路线.md" target="_blank">读解_TauCeti与ShortGRH路线</a> 与 <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_TauCeti与ShortGRH路线_调研报告.md" target="_blank">读解_TauCeti与ShortGRH路线_调研报告</a>（2026-12-13）。该报告经第三方数字复现：核心指标 3,923 / 0 / 133 / 22 精确复现，并据复核修正状态枚举 complete→done、依赖图降 ◐半严格等五处。ShortGRH 进展按「实质变化才更新」：<code>[x]</code> 首次 &gt; 0、新增 PROGRESS 段、或新增 area 时刷新本页；否则只记录不刷新。调研报告的可视化版（含目标数伸缩 / PROGRESS 段数两张图）见 <a href="https://skyboyhjj.github.io/riemann-hypothesis-lean/tauceti-shortgrh-report/tauceti-shortgrh-report.html" target="_blank">tauceti-shortgrh-report.html</a>。</p>
     </section>
   </main>
@@ -95,7 +109,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 对比读解</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 <a href="changelog.html">v28</a> · 2026-12-21</p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 <a href="changelog.html">v30</a> · 2026-12-24</p>
   </footer>
 </body>
 </html>
