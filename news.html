@@ -42,8 +42,13 @@
       </blockquote>
       <div class="timeline">
         <div class="timeline-item">
+          <div class="timeline-date">2026-12-29</div>
+          <h4>匿名仓库 constantterm/gln 声称 Lean 证得 GL(n) 数域 Langlands 互反律，Sutherland 核验 6/8 通过、无一拒绝<span class="tag-new">新</span></h4>
+          <p>署名仅「anonymous」的 GitHub 仓库 <a href="https://github.com/constantterm/gln">constantterm/gln</a>（Apache-2.0，仅 2 个 commit：<code>2e2c0bfdd88e</code> 源码 + <code>9924a353</code> README）声称证得 GL(n)/数域上的 Langlands 互反律、Ramanujan–Selberg、λ=1/4 Maass 形式代数性、grand Riemann/Riemann、motives 自守性与 Fontaine–Mazur 等。本站独立 clone 核实：<strong>129,497 个 .lean 文件 / 18,202,147 行、<code>axiom</code>/<code>constant</code> 声明 0 条</strong>，comparator.json 命名 <strong>3,858</strong> 条定理（29 个 <code>Results.*</code> + 3,829 辅助），lean-toolchain <code>v4.34.1</code>。MIT 的 Andrew Sutherland 在隔离机上做八项检查：核验页 12-29 15:31 UTC 记 <strong>5/8 通过、1 仍在跑（comparator）、2 无结论（con-ron 导出过大）、无一拒绝</strong>，后续报道 comparator 于 12-30 13:01 UTC 通过（"Your solution is okay!"）至 6/8。边界（Sutherland 自述）：核验仅坐实「Challenge.lean 中 3,858 条定理在 <code>propext</code>/<code>Classical.choice</code>/<code>Quot.sound</code> 三公理下可证」，其 37,779 行自定义定义<strong>「是否名副其实」无人通读</strong>；署名匿名、无论文无作者。核验页见 <a href="https://math.mit.edu/~drew/gln/">math.mit.edu/~drew/gln</a> · <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_constantterm-gln_LanglandsGLn匿名Lean证明_核实.md" target="_blank">读解</a></p>
+        </div>
+        <div class="timeline-item">
           <div class="timeline-date">2026-12-23</div>
-          <h4>Anthropic × David Jordan 发布量子拓扑 Lean 4 库（"golden library"），审计点名 RH 证明<span class="tag-new">新</span></h4>
+          <h4>Anthropic × David Jordan 发布量子拓扑 Lean 4 库（"golden library"），审计点名 RH 证明</h4>
           <p>量子拓扑学家 David Jordan 与 Anthropic 发布 <a href="https://github.com/formal-math-library/quantum-topology/tree/4934c65">formal-math-library/quantum-topology</a>（commit <code>4934c65</code>，作者 Shayne Longpre 12-23 15:46 UTC / 北京 23:46，Apache-2.0 + CC BY 4.0，锁定 Lean 4.33.1）。仓库 README 自报：421 个 pinnacle（380 已证，含几何 Langlands 特征零情形自有 formulation；34 只陈述猜想；5「与文献矛盾」；1 开放；1 未证）、1,819 条已证结果 + 58 条未证猜想、356,343 个文件、约 7,700 万行，仅依赖三条标准公理（<code>propext</code>/<code>Classical.choice</code>/<code>Quot.sound</code>）、不声明 axiom、不用 <code>native_decide</code>。同文披露对含 FLT、RH、Hironaka 的 Lean 证明在内的 11 个 AI 数学库的对抗审计：<strong>3,916 处「关键/重大」定义错误（2,037 critical + 1,879 major，未人工确认）</strong>；核心立场「Lean 内核只能保证『某语句被证』，定义是否名副其实才是可信度盲区」。边界：规模数字为仓库 README 自报、本站未 clone 数行（仓库 1.28 GB 对象）；「非 Anthropic 官方支持产品」；数学家人工审计仅部分、无人 referee。原文见 <a href="https://www.anthropic.com/research/tools-for-a-golden-library">Anthropic</a> · <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_DavidJordan量子拓扑GoldenLibrary_核实.md" target="_blank">读解</a></p>
         </div>
         <div class="timeline-item">
@@ -255,7 +260,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 最新动态</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2026-12-24 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2026-12-31 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
   </footer>
 </body>
 </html>
