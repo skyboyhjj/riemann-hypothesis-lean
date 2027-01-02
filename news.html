@@ -42,8 +42,13 @@
       </blockquote>
       <div class="timeline">
         <div class="timeline-item">
+          <div class="timeline-date">2027-01-01</div>
+          <h4>Sutherland 独立核验 OpenAI「Birch–Swinnerton-Dyer 猜想（阿贝尔簇）」Lean 证明，88/88 检查全部通过<span class="tag-new">新</span></h4>
+          <p>MIT 的 Andrew Sutherland 核验页 2027-01-01 01:46 UTC 更新：对 OpenAI <a href="https://github.com/openai/math">openai/math</a>（scope 387，commit <code>0364b3e06d1c</code>）的 BSD 猜想 Lean 证明（11 个 comparator 挑战）执行<strong>全部 88 项检查（8×11）通过、无一失败</strong>，仅依赖三标准公理 <code>propext</code>/<code>Classical.choice</code>/<code>Quot.sound</code>（Lean v4.34.1 / Mathlib v4.34.1）。其中 9 个挑战在作者发来两个补丁后的 commit（<code>a2bbc6fd79ca</code>，12-31）上通过，2 个（<code>EllipticCurveRiemannHypothesis</code> / <code>MonodromyIndependence</code>）在发布 commit 上通过；11 挑战闭合共 <strong>18,097 模块 / 3,577,472 行 / 2,738,913 代码行</strong>（Sutherland 实测，含 Mathlib 依赖闭包）。边界（Sutherland 自述）：核验仅坐实「挑战文件陈述的定理在 Lean 内核下可证」，<strong>「挑战陈述是否等于 scope 文档与论文声称的 BSD」是另一问题、检查不回答</strong>；发布 commit 上 Lean 内核因内存不足无法完成 9 个挑战的 export 检查（需作者补丁）。本站口径：数字均自 Sutherland 核验页原文直接抓取，commit <code>0364b3e06d1c</code> 经 GitHub API 独立确认（merge PR #11「Add December 25 manuscripts」）。核验页见 <a href="https://math.mit.edu/~drew/full-bsd/?check=20270101">math.mit.edu/~drew/full-bsd</a> · <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_Sutherland核验OpenAI_BSD阿贝尔簇_88项检查全过_核实.md" target="_blank">读解</a></p>
+        </div>
+        <div class="timeline-item">
           <div class="timeline-date">2026-12-31</div>
-          <h4>OpenAI 追加 55 篇手稿，其中「算术张量曲线」family 389 声称证得 GL(n) 数域大黎曼猜想与朗兰兹互反<span class="tag-new">新</span></h4>
+          <h4>OpenAI 追加 55 篇手稿，其中「算术张量曲线」family 389 声称证得 GL(n) 数域大黎曼猜想与朗兰兹互反</h4>
           <p>OpenAI 于 12-31 在 <a href="https://github.com/openai/math">openai/math</a>（commit <code>a2bbc6fd79ca59f967fa6599169d1e688ca75185</code>）追加 55 篇手稿，分属四个结果族：family 388 无外力三维 Navier–Stokes 爆破（5 篇）、<strong>389 算术张量曲线（39 篇 = 29 主论文 + 10 篇字母伴稿）</strong>、390 真空宇宙审查失效（6 篇）、391 牛顿引力 N 体逃逸（5 篇）。本站独立 clone 实测（sparse 只取 <code>lean/</code>，避开 823 个 PDF）：<strong>全库 350,086 个 <code>.lean</code> 文件 / 65,756,208 行</strong>，其中主库 <code>lean/OAI/</code> 349,319 文件 / 65,585,476 行、挑战目录 <code>ComparatorChallenges/</code> 764 文件 / 169,001 行（505 个挑战文件以 <code>sorry</code> 占位陈述，系设计使然）；<strong><code>axiom</code> 声明 0 条</strong>（8 处命中全为文档注释中的英文散文）、<strong>主库证明体内无 <code>sorry</code></strong>（5 个文件 7 处均出现在 "sorry-free" 之类说明文字中）、<code>native_decide</code> 0 处、无值 <code>opaque</code> 未发现。family 389 对应 <code>OAI/NumberTheory/Langlands/</code> 63,741 文件 / 7,218,349 行，映射 12 条 comparator 挑战；手稿篇幅经逐篇相加实测为 <strong>19,125 页、最长单篇 2,888 页</strong>（XXVI《Integral Hecke actions and reciprocity over number fields》）。依赖链实测下钻至第一跳：挑战语句 → <code>Carta.exists_autRH</code> → <code>Carta.autRH := AutRH.of_inputs</code> 的 7 项子输入，<code>AutRH</code> 结构的 <code>standard</code>/<code>pair</code> 字段直接承载 <code>IncompleteRH</code>（Re&gt;0 的零点必在 Re=1/2）。边界：<strong>截至 2027-01-01 无任何第三方独立核验</strong>（已公开的独立核验只覆盖 12-12 那批 ERH/abc/Schanuel）；README 自述仅约 42% 顶级结果已形式化，其余「可能有问题」；<code>CONTENTS.md</code> 手稿地图尚未收录 family 379–391，与自述 386 家族不一致；7,218,349 行未逐层语义审计。此条与 12-29 匿名 <code>constantterm/gln</code> 为<strong>不同作者、不同仓库的并行 GRH 声称</strong>，不可混读。仓库见 <a href="https://github.com/openai/math">github.com/openai/math</a> · <a href="https://github.com/skyboyhjj/riemann-hypothesis-lean/blob/custom/verification/01-readings/读解_OpenAI_55篇手稿GRH与宇宙审查_实测核实.md" target="_blank">读解</a></p>
         </div>
         <div class="timeline-item">
@@ -270,7 +275,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 最新动态</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2027-01-01 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据快照：2027-01-02 · 动态持续追踪中 · <a href="changelog.html">修订记录 →</a></p>
   </footer>
 </body>
 </html>

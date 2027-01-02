@@ -34,8 +34,8 @@
     <section>
       <h2>当前数据版本</h2>
       <div class="stat-grid">
-        <div class="stat-card"><div class="stat-value">v32</div><div class="stat-label">数据版本</div></div>
-        <div class="stat-card"><div class="stat-value">2027-01-01</div><div class="stat-label">最近修订</div></div>
+        <div class="stat-card"><div class="stat-value">v33</div><div class="stat-label">数据版本</div></div>
+        <div class="stat-card"><div class="stat-value">2027-01-02</div><div class="stat-label">最近修订</div></div>
         <div class="stat-card"><div class="stat-value">全文口径</div><div class="stat-label">读文件范围</div></div>
       </div>
       <blockquote class="warn">
@@ -46,6 +46,17 @@
 
     <section>
       <h2>修订台账</h2>
+
+      <h3>第三十五轮 · 最新动态收录 Sutherland 核验 OpenAI「BSD 猜想（阿贝尔簇）」88/88 通过（2027-01-02）</h3>
+      <p style="font-size:13px;color:var(--ink-soft)">证据：<code>verification/01-readings/读解_Sutherland核验OpenAI_BSD阿贝尔簇_88项检查全过_核实.md</code> · WebFetch 直抓 Sutherland 核验页原文全文（88 项检查 / 11 挑战 / 18,097 模块 / 三标准公理）+ GitHub API 独立确认 <code>openai/math</code> commit <code>0364b3e06d1c</code>（PGP 签名有效，merge PR #11「Add December 25 manuscripts」）</p>
+      <table>
+        <tr><th>页面</th><th>改动</th><th>说明</th></tr>
+        <tr><td>最新动态</td><td>新增 2027-01-01 条目：Sutherland 核验 OpenAI BSD（阿贝尔簇）88/88 通过</td><td>11 comparator 挑战、8×11=88 项全过、仅三标准公理；18,097 模块 / 3,577,472 行 / 2,738,913 代码行（Sutherland 实测）；9 挑战经作者补丁（<code>a2bbc6fd79ca</code>）、2 挑战在发布 commit（<code>0364b3e06d1c</code>）通过</td></tr>
+        <tr><td>最新动态</td><td>边界标注</td><td>明写「核验坐实的是 challenge 陈述可证，不回答陈述是否等于 BSD」；明写发布 commit 上 Lean 内核因内存不足需作者补丁</td></tr>
+        <tr><td>最新动态</td><td>「新」标签迁移</td><td>12-31 OpenAI 55 篇条目去「新」，移至 2027-01-01 新条目</td></tr>
+        <tr><td>最新动态</td><td>footer 数据快照 → 2027-01-02</td><td>快照日期更新为当天</td></tr>
+        <tr><td>修订记录</td><td>数据版本 → v33 · 2027-01-02</td><td>版本递增</td></tr>
+      </table>
 
       <h3>第三十四轮 · 最新动态收录 OpenAI 12-31 追加 55 篇中的「算术张量曲线 GRH」与「真空宇宙审查失效」两条（2027-01-01）</h3>
       <p style="font-size:13px;color:var(--ink-soft)">证据：<code>verification/01-readings/读解_OpenAI_55篇手稿GRH与宇宙审查_实测核实.md</code> · <code>git ls-remote</code> 锁 <code>openai/math</code> commit <code>a2bbc6fd79ca59f967fa6599169d1e688ca75185</code> + blobless/sparse clone 只取 <code>lean/</code> + 逐目录数 .lean 文件与行 + <code>git grep</code> 扫 axiom/sorry/admit/native_decide/opaque + 读 <code>history.md</code>／<code>CONTENTS.md</code>／<code>lean/docs/{389,390}.md</code>／<code>Carta</code> 源码</p>
@@ -404,7 +415,7 @@
     <div class="principle">先有规约，再写代码；验证对照规约，结论回指定理。</div>
     <p style="margin-top:8px">→ <a href="https://skyboyhjj.github.io/spec-oriented-development/">面向规约开发</a></p>
     <p style="margin-top:8px">RH / VERIFY · 修订记录</p>
-    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v32 · 2027-01-01</p>
+    <p style="margin-top:8px;font-size:12px;color:var(--ink-soft)">数据版本 v33 · 2027-01-02</p>
   </footer>
 </body>
 </html>
